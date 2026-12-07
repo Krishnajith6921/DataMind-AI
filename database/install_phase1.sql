@@ -29,6 +29,7 @@ PROMPT ===== Tables =====
 
 PROMPT ===== Indexes =====
 @database/03_indexes/01_phase1_indexes.sql
+@database/03_indexes/02_phase2_indexes.sql
 
 PROMPT ===== Installed tables =====
 SET HEADING ON

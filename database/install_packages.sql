@@ -32,6 +32,13 @@ PROMPT ===== PKG_DM_INGESTION =====
 @database/05_packages/pkg_dm_ingestion.pks
 @database/05_packages/pkg_dm_ingestion.pkb
 
+PROMPT ===== PKG_DM_VALIDATION =====
+@database/05_packages/pkg_dm_validation.pks
+@database/05_packages/pkg_dm_validation.pkb
+
+PROMPT ===== Seed data (safe to re-run) =====
+@database/08_seed_data/01_validation_rules.sql
+
 PROMPT ===== Compilation errors (should be none) =====
 SET LINESIZE 200
 COLUMN NAME FORMAT A20
