@@ -16,6 +16,37 @@ DECLARE
   l_row      DM_BATCH_MASTER%ROWTYPE;
   l_count    NUMBER;
   l_before   NUMBER;
+  l_cur      SYS_REFCURSOR;
+  l_sum      DM_BATCH_SUMMARY_V%ROWTYPE;
+
+  -- Adds a staging row with a given status to a batch (test helper)
+  PROCEDURE add_row (p_batch NUMBER, p_row_no NUMBER, p_status VARCHAR2) IS
+  BEGIN
+    INSERT INTO DM_STAGING_CUSTOMER (BATCH_ID, SOURCE_ROW_NO, CUSTOMER_NAME, RECORD_STATUS)
+    VALUES (p_batch, p_row_no, 'Test customer ' || p_row_no, p_status);
+  END;
+
+  -- Counts staging rows of a batch in a given status (test helper)
+  FUNCTION rows_in (p_batch NUMBER, p_status VARCHAR2) RETURN VARCHAR2 IS
+    l_n NUMBER;
+  BEGIN
+    SELECT COUNT(*) INTO l_n FROM DM_STAGING_CUSTOMER
+     WHERE BATCH_ID = p_batch AND RECORD_STATUS = p_status;
+    RETURN TO_CHAR(l_n);
+  END;
+
+  -- Moves a batch through a list of statuses, e.g. 'UPLOADED,VALIDATING'
+  PROCEDURE move (p_batch NUMBER, p_statuses VARCHAR2) IS
+    l_s NUMBER; l_m VARCHAR2(4000);
+  BEGIN
+    FOR s IN (SELECT REGEXP_SUBSTR(p_statuses, '[^,]+', 1, LEVEL) AS st FROM DUAL
+              CONNECT BY REGEXP_SUBSTR(p_statuses, '[^,]+', 1, LEVEL) IS NOT NULL) LOOP
+      PKG_DM_BATCH.UPDATE_BATCH_STATUS_PRC(p_batch, s.st, l_s, l_m);
+      IF l_s <> 0 THEN
+        RAISE_APPLICATION_ERROR(-20998, 'Test setup failed moving to ' || s.st || ': ' || l_m);
+      END IF;
+    END LOOP;
+  END;
 
   PROCEDURE check_equal (p_name VARCHAR2, p_actual VARCHAR2, p_expected VARCHAR2) IS
   BEGIN
@@ -131,9 +162,83 @@ BEGIN
   SELECT * INTO l_row FROM DM_BATCH_MASTER WHERE BATCH_ID = l_id;
   check_equal('END_DATE cleared on retry', CASE WHEN l_row.END_DATE IS NULL THEN 'Y' END, 'Y');
 
+  DBMS_OUTPUT.PUT_LINE('--- GET_BATCH_SUMMARY_PRC ---');
+  PKG_DM_BATCH.CREATE_BATCH_PRC('TEST_BATCH summary', 'TEST_CRM', 'sum.csv', l_id, l_status, l_msg);
+  move(l_id, 'UPLOADED');
+  add_row(l_id, 1, 'NEW');
+  add_row(l_id, 2, 'NEW');
+  add_row(l_id, 3, 'VALID');
+  add_row(l_id, 4, 'INVALID');
+
+  PKG_DM_BATCH.GET_BATCH_SUMMARY_PRC(l_id, l_cur);
+  FETCH l_cur INTO l_sum;
+  check_equal('summary row found',        CASE WHEN l_cur%FOUND THEN 'Y' END, 'Y');
+  CLOSE l_cur;
+  check_equal('summary: status',          l_sum.BATCH_STATUS, 'UPLOADED');
+  check_equal('summary: staged rows',     TO_CHAR(l_sum.STAGED_ROWS), '4');
+  check_equal('summary: NEW rows',        TO_CHAR(l_sum.ROWS_NEW), '2');
+  check_equal('summary: VALID rows',      TO_CHAR(l_sum.ROWS_VALID), '1');
+  check_equal('summary: INVALID rows',    TO_CHAR(l_sum.ROWS_INVALID), '1');
+  check_equal('summary: no duration before work starts', TO_CHAR(l_sum.DURATION_SECONDS), NULL);
+  check_equal('summary: next allowed statuses', l_sum.NEXT_ALLOWED_STATUSES, 'CANCELLED,FAILED,VALIDATING');
+
+  PKG_DM_BATCH.GET_BATCH_SUMMARY_PRC(-1, l_cur);
+  FETCH l_cur INTO l_sum;
+  check_equal('summary: unknown batch returns no row', CASE WHEN l_cur%NOTFOUND THEN 'Y' END, 'Y');
+  CLOSE l_cur;
+
+  DBMS_OUTPUT.PUT_LINE('--- RETRY_FAILED_BATCH_PRC: PARTIAL batch ---');
+  PKG_DM_BATCH.CREATE_BATCH_PRC('TEST_BATCH retry partial', 'TEST_CRM', NULL, l_id, l_status, l_msg);
+  move(l_id, 'UPLOADED,VALIDATING,READY,PROCESSING');
+  add_row(l_id, 1, 'PROCESSED');
+  add_row(l_id, 2, 'FAILED');
+  add_row(l_id, 3, 'FAILED');
+  add_row(l_id, 4, 'INVALID');
+  move(l_id, 'PARTIAL');
+
+  PKG_DM_BATCH.RETRY_FAILED_BATCH_PRC(l_id, l_status, l_msg);
+  check_equal('PARTIAL retry succeeds',              TO_CHAR(l_status) || l_msg, '0');
+  SELECT * INTO l_row FROM DM_BATCH_MASTER WHERE BATCH_ID = l_id;
+  check_equal('PARTIAL -> READY',                    l_row.BATCH_STATUS, 'READY');
+  check_equal('END_DATE cleared',                    CASE WHEN l_row.END_DATE IS NULL THEN 'Y' END, 'Y');
+  check_equal('FAILED rows reset to VALID',          rows_in(l_id, 'VALID'), '2');
+  check_equal('no FAILED rows left',                 rows_in(l_id, 'FAILED'), '0');
+  check_equal('PROCESSED row untouched',             rows_in(l_id, 'PROCESSED'), '1');
+  check_equal('INVALID row untouched',               rows_in(l_id, 'INVALID'), '1');
+
+  SELECT COUNT(*) INTO l_count FROM DM_AUDIT_LOG
+   WHERE ACTION_NAME = 'RETRY_BATCH' AND OBJECT_ID = TO_CHAR(l_id)
+     AND JSON_VALUE(NEW_VALUE, '$.rows_reset') = '2';
+  check_equal('retry audited with rows_reset = 2',   TO_CHAR(l_count), '1');
+
+  PKG_DM_BATCH.RETRY_FAILED_BATCH_PRC(l_id, l_status, l_msg);
+  check_equal('READY batch cannot be retried',       l_msg,
+              'Only FAILED or PARTIAL batches can be retried (batch ' || l_id || ' is READY)');
+
+  DBMS_OUTPUT.PUT_LINE('--- RETRY_FAILED_BATCH_PRC: FAILED batch ---');
+  PKG_DM_BATCH.CREATE_BATCH_PRC('TEST_BATCH retry failed', 'TEST_CRM', NULL, l_id, l_status, l_msg);
+  add_row(l_id, 1, 'PROCESSED');
+  add_row(l_id, 2, 'INVALID');
+  add_row(l_id, 3, 'VALID');
+  move(l_id, 'FAILED');
+
+  PKG_DM_BATCH.RETRY_FAILED_BATCH_PRC(l_id, l_status, l_msg);
+  check_equal('FAILED retry succeeds',               TO_CHAR(l_status) || l_msg, '0');
+  SELECT BATCH_STATUS INTO l_row.BATCH_STATUS FROM DM_BATCH_MASTER WHERE BATCH_ID = l_id;
+  check_equal('FAILED -> UPLOADED',                  l_row.BATCH_STATUS, 'UPLOADED');
+  check_equal('unloaded rows reset to NEW',          rows_in(l_id, 'NEW'), '2');
+  check_equal('PROCESSED row still untouched',       rows_in(l_id, 'PROCESSED'), '1');
+
+  PKG_DM_BATCH.RETRY_FAILED_BATCH_PRC(-1, l_status, l_msg);
+  check_equal('retry of missing batch refused',      l_msg, 'Batch -1 not found');
+  PKG_DM_BATCH.RETRY_FAILED_BATCH_PRC(NULL, l_status, l_msg);
+  check_equal('retry without id refused',            l_msg, 'Batch id is required');
+
   -- Clean up (the procedures commit, so test rows must be deleted)
   DELETE FROM DM_AUDIT_LOG WHERE OBJECT_NAME = 'DM_BATCH_MASTER'
      AND OBJECT_ID IN (SELECT TO_CHAR(BATCH_ID) FROM DM_BATCH_MASTER WHERE BATCH_NAME LIKE 'TEST\_BATCH%' ESCAPE '\');
+  DELETE FROM DM_STAGING_CUSTOMER
+   WHERE BATCH_ID IN (SELECT BATCH_ID FROM DM_BATCH_MASTER WHERE BATCH_NAME LIKE 'TEST\_BATCH%' ESCAPE '\');
   DELETE FROM DM_BATCH_MASTER WHERE BATCH_NAME LIKE 'TEST\_BATCH%' ESCAPE '\';
   COMMIT;
 

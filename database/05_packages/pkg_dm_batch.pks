@@ -38,5 +38,23 @@ PROCEDURE UPDATE_BATCH_STATUS_PRC(
     P_ERR_MSG OUT VARCHAR2
 );
 
+-- Opens P_RESULT with one row from DM_BATCH_SUMMARY_V for the batch
+-- (no rows if the batch does not exist). The caller fetches and closes it.
+PROCEDURE GET_BATCH_SUMMARY_PRC(
+    P_BATCH_ID IN NUMBER,
+    P_RESULT OUT SYS_REFCURSOR
+);
+
+-- Gives a FAILED or PARTIAL batch another try:
+--   PARTIAL -> READY    : only the FAILED rows are reset to VALID
+--   FAILED  -> UPLOADED : all rows not yet PROCESSED are reset to NEW
+-- PROCESSED rows are never touched, so a retry cannot load them twice.
+-- P_ERR_STATUS: 0 = success, 1 = error (see P_ERR_MSG)
+PROCEDURE RETRY_FAILED_BATCH_PRC(
+    P_BATCH_ID IN NUMBER,
+    P_ERR_STATUS OUT NUMBER,
+    P_ERR_MSG OUT VARCHAR2
+);
+
 END PKG_DM_BATCH;
 /

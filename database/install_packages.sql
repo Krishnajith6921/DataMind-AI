@@ -21,6 +21,11 @@ PROMPT ===== PKG_DM_UTIL =====
 
 PROMPT ===== PKG_DM_BATCH =====
 @database/05_packages/pkg_dm_batch.pks
+
+PROMPT ===== Views (need the PKG_DM_BATCH spec) =====
+@database/10_views/dm_batch_summary_v.sql
+
+PROMPT ===== PKG_DM_BATCH body =====
 @database/05_packages/pkg_dm_batch.pkb
 
 PROMPT ===== Compilation errors (should be none) =====
