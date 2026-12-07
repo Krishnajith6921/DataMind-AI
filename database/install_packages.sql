@@ -28,6 +28,10 @@ PROMPT ===== Views (need the PKG_DM_BATCH spec) =====
 PROMPT ===== PKG_DM_BATCH body =====
 @database/05_packages/pkg_dm_batch.pkb
 
+PROMPT ===== PKG_DM_INGESTION =====
+@database/05_packages/pkg_dm_ingestion.pks
+@database/05_packages/pkg_dm_ingestion.pkb
+
 PROMPT ===== Compilation errors (should be none) =====
 SET LINESIZE 200
 COLUMN NAME FORMAT A20

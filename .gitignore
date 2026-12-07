@@ -3,6 +3,9 @@
 *.env.local
 wallet/
 
+# Large generated test data (re-create with sample-data/generate_customers.py)
+sample-data/large/
+
 # Python
 __pycache__/
 *.py[cod]

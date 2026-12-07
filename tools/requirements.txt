@@ -1,0 +1,3 @@
+# Python packages for the helper scripts in tools/
+# Install: python -m venv .venv  then  .venv/Scripts/python -m pip install -r tools/requirements.txt
+oracledb==26.2.0

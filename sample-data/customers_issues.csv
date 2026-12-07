@@ -1,0 +1,46 @@
+source_row_no,issue,detail
+8,invalid_phone,phone '999999999999999'
+20,invalid_email,email 'asha.nair@'
+22,invalid_phone,phone 'N/A'
+23,invalid_email,email 'rahul.gmail.com'
+30,invalid_date,date_of_birth '2001-13-01'
+33,future_birth_date,date_of_birth in the future
+35,invalid_email,email 'x@y'
+36,missing_code,customer_code missing
+41,near_duplicate,"near duplicate of row 26 (typo in last name), new customer_code"
+42,invalid_email,email 'priya@@mail.in'
+44,near_duplicate,"near duplicate of row 9 (first name shortened to initial), new customer_code"
+48,unknown_type,customer_type 'Unknown'
+49,near_duplicate,"near duplicate of row 39 (typo in last name), new customer_code"
+53,missing_code,customer_code missing
+61,invalid_email,email 'priya@@mail.in'
+63,missing_name,name empty or only spaces
+68,near_duplicate,"near duplicate of row 46 (typo in last name), new customer_code"
+70,invalid_phone,phone '+91 00000'
+71,near_duplicate,"near duplicate of row 45 (typo in last name), new customer_code"
+79,missing_code,customer_code missing
+80,invalid_phone,phone 'N/A'
+82,invalid_phone,phone '98765abcde'
+84,exact_duplicate,exact copy of row 37
+86,future_birth_date,date_of_birth in the future
+87,exact_duplicate,exact copy of row 26
+103,near_duplicate,"near duplicate of row 19 (different case and spacing), new customer_code"
+104,invalid_email,email 'asha.nair@'
+107,unknown_type,customer_type 'Unknown'
+108,invalid_phone,phone '98765abcde'
+109,exact_duplicate,exact copy of row 106
+112,near_duplicate,"near duplicate of row 67 (typo in last name), new customer_code"
+114,near_duplicate,"near duplicate of row 100 (typo in last name), new customer_code"
+118,exact_duplicate,exact copy of row 12
+130,exact_duplicate,exact copy of row 126
+151,near_duplicate,"near duplicate of row 51 (first name shortened to initial), new customer_code"
+152,exact_duplicate,exact copy of row 32
+172,invalid_date,date_of_birth '31/12/1985'
+173,invalid_phone,phone '98765abcde'
+174,near_duplicate,"near duplicate of row 113 (different case and spacing), new customer_code"
+175,missing_code,customer_code missing
+176,near_duplicate,"near duplicate of row 54 (first name shortened to initial), new customer_code"
+181,unknown_type,customer_type 'Unknown'
+189,missing_code,customer_code missing
+193,future_birth_date,date_of_birth in the future
+199,missing_name,name empty or only spaces
