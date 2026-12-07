@@ -1,0 +1,42 @@
+CREATE OR REPLACE PACKAGE PKG_DM_BATCH
+as
+-- Creates a new batch in DM_BATCH_MASTER (status CREATED) and returns its id.
+-- P_ERR_STATUS: 0 = success, 1 = error (see P_ERR_MSG)
+PROCEDURE CREATE_BATCH_PRC(
+    P_BATCH_NAME IN VARCHAR2,
+    P_SOURCE_NAME IN VARCHAR2,
+    P_SOURCE_FILE_NAME IN VARCHAR2 DEFAULT NULL,
+    P_BATCH_ID OUT NUMBER,
+    P_ERR_STATUS OUT NUMBER,
+    P_ERR_MSG OUT VARCHAR2
+
+);
+
+-- 'Y' if a batch may move from status P_FROM to status P_TO, else 'N'.
+-- Allowed moves:
+--   CREATED    -> UPLOADED, CANCELLED, FAILED
+--   UPLOADED   -> VALIDATING, CANCELLED, FAILED
+--   VALIDATING -> READY, FAILED, CANCELLED
+--   READY      -> PROCESSING, CANCELLED
+--   PROCESSING -> COMPLETED, PARTIAL, FAILED
+--   PARTIAL    -> READY                (retry the failed rows)
+--   FAILED     -> UPLOADED, READY      (retry)
+--   COMPLETED, CANCELLED -> nothing   (final states)
+FUNCTION IS_VALID_TRANSITION_FN(
+    P_FROM IN VARCHAR2,
+    P_TO   IN VARCHAR2
+) RETURN VARCHAR2;
+
+-- Moves a batch to a new status if the move is allowed (see above).
+-- Sets START_DATE on first VALIDATING/PROCESSING and END_DATE on
+-- COMPLETED/PARTIAL/FAILED/CANCELLED. Writes an audit row.
+-- P_ERR_STATUS: 0 = success, 1 = error (see P_ERR_MSG)
+PROCEDURE UPDATE_BATCH_STATUS_PRC(
+    P_BATCH_ID IN NUMBER,
+    P_STATUS IN VARCHAR2,
+    P_ERR_STATUS OUT NUMBER,
+    P_ERR_MSG OUT VARCHAR2
+);
+
+END PKG_DM_BATCH;
+/

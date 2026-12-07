@@ -19,6 +19,10 @@ PROMPT ===== PKG_DM_UTIL =====
 @database/05_packages/pkg_dm_util.pks
 @database/05_packages/pkg_dm_util.pkb
 
+PROMPT ===== PKG_DM_BATCH =====
+@database/05_packages/pkg_dm_batch.pks
+@database/05_packages/pkg_dm_batch.pkb
+
 PROMPT ===== Compilation errors (should be none) =====
 SET LINESIZE 200
 COLUMN NAME FORMAT A20
