@@ -12,6 +12,7 @@ Outputs (for --prefix customers):
 Usage:
   python sample-data/generate_customers.py                      # 200 rows
   python sample-data/generate_customers.py --count 100000 --out-dir sample-data/large --prefix customers_100k
+  python sample-data/generate_customers.py --count 100 --seed 7 --first-code 1001 --prefix customers_new
 """
 import argparse
 import csv
@@ -64,12 +65,12 @@ def random_phone(rng: random.Random) -> str:
     return digits
 
 
-def clean_customer(rng: random.Random, row_no: int) -> dict:
+def clean_customer(rng: random.Random, row_no: int, first_code: int = 1) -> dict:
     first, last = rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES)
     email_user = f"{first}.{last}".lower().replace("'", "") + str(rng.randint(1, 999))
     birth = date(1950, 1, 1) + timedelta(days=rng.randint(0, 365 * 55))
     return {
-        "customer_code": f"CUST{row_no:07d}",
+        "customer_code": f"CUST{first_code + row_no - 1:07d}",
         "customer_name": f"{first} {last}",
         "email": f"{email_user}@{rng.choice(DOMAINS)}",
         "phone": random_phone(rng),
@@ -132,12 +133,12 @@ def plant_issue(issue: str, rec: dict, history: list, rng: random.Random) -> tup
     return rec, ""  # duplicate requested before any history exists -> stays clean
 
 
-def generate(count: int, seed: int) -> tuple[list, list]:
+def generate(count: int, seed: int, first_code: int = 1) -> tuple[list, list]:
     rng = random.Random(seed)
     issues, weights = zip(*ISSUE_WEIGHTS.items())
     rows, answer_key, history = [], [], []
     for row_no in range(1, count + 1):
-        rec = clean_customer(rng, row_no)
+        rec = clean_customer(rng, row_no, first_code)
         issue = rng.choices(issues, weights)[0]
         detail = ""
         if issue != "clean":
@@ -158,9 +159,12 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42, help="random seed (default 42)")
     parser.add_argument("--out-dir", default="sample-data", help="output folder (default sample-data)")
     parser.add_argument("--prefix", default="customers", help="file name prefix (default customers)")
+    parser.add_argument("--first-code", type=int, default=1,
+                        help="number of the first customer code, e.g. 1001 -> CUST0001001 (default 1). "
+                             "Use a new range to make a file of customers not loaded before.")
     args = parser.parse_args()
 
-    rows, answer_key = generate(args.count, args.seed)
+    rows, answer_key = generate(args.count, args.seed, args.first_code)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
 

@@ -1,0 +1,101 @@
+customer_code,customer_name,email,phone,customer_type,date_of_birth
+CUST0001001,Emily Reddy,emily.reddy405@gmail.com,+91 6590830166,CORPORATE,1954-05-02
+CUST0001002,Ana Menon,ana.menon847@gmail.com,+91-79099-60308,SME,2000-09-23
+CUST0001003,Karthik Bose,karthik.bose316@yahoo.com,+91-69935-18190,GOVERNMENT,2000-04-06
+CUST0001004,Ana Tanaka,ana.tanaka322@mail.in,9543231948,SME,1991-10-09
+CUST0001005,Neha Shetty,neha.shetty75@mail.in,92527 60189,SME,1960-08-04
+CUST0001003,Karthik Bose,karthik.bose316@yahoo.com,+91-69935-18190,GOVERNMENT,2000-04-06
+CUST0001007,Sneha Shetty,sneha.shetty120@gmail.com,7423667127,,1994-04-17
+CUST0001008,Suresh Garcia,suresh.garcia426@example.com,+91-72122-33079,SME,1982-03-10
+CUST0001009,Rohan Gupta,rohan.gupta548@mail.in,8289078666,RETAIL,1983-02-16
+CUST0001010,Yuki Menon,yuki.menon196@yahoo.com,+91 9215901092,SME,1956-01-16
+CUST0001011,Meera Müller,meera.müller213@yahoo.com,8595711777,SME,1983-10-03
+CUST0001012,Anjali Wang,anjali.wang351@example.com,78038 52808,RETAIL,1973-10-02
+CUST0001013,Ayesha Mathew,ayesha.mathew376@outlook.com,+91-78885-39336,CORPORATE,1964-12-26
+CUST0001014,Sofia Wang,sofia.wang30@outlook.com,+91 9439575513,CORPORATE,1952-07-04
+CUST0001015,James Kumar,james.kumar495@gmail.com,+91 9511637265,GOVERNMENT,2004-10-01
+CUST0001016,Vikram Wang,vikram.wang163@yahoo.com,+91-62972-99752,RETAIL,1965-04-02
+CUST0001017,Anjali Mathew,asha.nair@,73043 48395,GOVERNMENT,1962-06-29
+CUST0001018,Sofia O'Brien,sofia.obrien470@mail.in,+91 9828288072,CORPORATE,2002-05-03
+CUST0001019,José Shetty,josé.shetty743@mail.in,+91-65888-71803,SME,1960-10-18
+CUST0001020,Anjali Mathew,anjali.mathew464@gmail.com,6759898347,CORPORATE,2000-05-24
+CUST0001021,Ayesha Fernández,ayesha.fernández573@example.com,+91-76167-51361,SME,1968-03-05
+CUST0001022,Rohan Garcia,rohan.garcia659@yahoo.com,8273167232,GOVERNMENT,1982-11-08
+CUST0001023,Lakshmi Khan,lakshmi.khan327@outlook.com,65877 06589,RETAIL,1958-04-10
+CUST0001024,Fathima O'Brien,fathima.obrien108@outlook.com,8024264628,SME,1957-07-17
+CUST0001025,Arjun Haddad,arjun.haddad705@example.com,+91 6401419314,GOVERNMENT,1966-06-13
+CUST0001026,Omar Fernández,omar.fernández938@mail.in,70831 24023,SME,1974-01-12
+CUST0001004,Ana Tanaka,ana.tanaka322@mail.in,9543231948,SME,1991-10-09
+CUST0001028,Ana Brown,ana.brown507@example.com,+91 8335326502,RETAIL,1998-12-23
+CUST0001029,Ayesha Gupta,ayesha.gupta168@gmail.com,98493 40722,GOVERNMENT,1954-12-21
+CUST0001030,Liam Thomas,liam.thomas996@outlook.com,7043520561,SME,1999-01-30
+CUST0001031,Lakshmi Pillai,lakshmi.pillai517@gmail.com,+91-81269-06044,RETAIL,1950-06-12
+CUST0001032,Renée Müller,x@y,+91-95724-92086,RETAIL,1963-12-06
+CUST0001033,Fathima Sharma,fathima.sharma32@yahoo.com,81678 00837,RETAIL,1953-10-03
+CUST0001034,Meera Wang,meera.wang955@mail.in,12345,GOVERNMENT,1995-02-15
+CUST0001035,José Fernández,josé.fernández701@gmail.com,+91 7192544992,GOVERNMENT,1975-10-11
+CUST0001036,Suresh Brown,suresh.brown102@example.com,+91 8847771834,GOVERNMENT,1969-07-13
+CUST0001037,Grace Sharma,grace.sharma840@example.com,86331 91284,CORPORATE,1995-06-14
+CUST0001038,Seán Das,seán.das909@outlook.com,77760 20776,CORPORATE,1960-02-10
+CUST0001039,Neha Shtety,neha.shetty75@mail.in,92527 60189,GOVERNMENT,1960-08-04
+CUST0001040,Suresh Müller,no email,6423468535,RETAIL,1975-03-06
+CUST0001041,Nikhil Wang,nikhil.wang83@example.com,9924708227,SME,1954-06-10
+CUST0001042,Ayesha Wang,ayesha.wang757@example.com,7478612213,CORPORATE,1973-05-05
+CUST0001043,James Tanaka,james.tanaka461@yahoo.com,73125 81535,,1988-05-06
+CUST0001044,Chen Gupta,chen.gupta764@yahoo.com,+91-94507-49528,RETAIL,1997-01-09
+CUST0001045,  JOSÉ   shetty ,josé.shetty743@mail.in,+91-65888-71803,GOVERNMENT,1960-10-18
+CUST0001046,Fathima Reddy,fathima.reddy156@gmail.com,+91-91800-23904,SME,1996-11-11
+CUST0001047,Ayesha Fernánedz,ayesha.fernández573@example.com,+91-76167-51361,SME,1968-03-05
+CUST0001048,Joseph Joshi,joseph.joshi539@mail.in,70640 03761,CORPORATE,1971-01-23
+CUST0001049,Liam Pillai,liam.pillai505@outlook.com,+91-95630-48137,SME,1953-01-22
+CUST0001050,Lakshmi Pillai,lakshmi.pillai477@outlook.com,+91-81979-23760,GOVERNMENT,1969-11-13
+CUST0001051,Rahul Shetty,rahul.shetty146@gmail.com,+91-62675-11253,GOVERNMENT,1987-04-08
+CUST0001052,Chen Silva,chen.silva383@example.com,+91-71014-15618,GOVERNMENT,1979-10-05
+CUST0001053,Manoj Silva,manoj.silva824@gmail.com,+91 6735873557,GOVERNMENT,1988-10-18
+CUST0001054,Yuki Menon,yuki.menon385@example.com,+91 6043195545,SME,1953-02-16
+CUST0001055,Emily Fernández,emily.fernández283@gmail.com,+91-60317-76467,GOVERNMENT,1976-09-06
+CUST0001056,Manoj Silva,manoj.silva709@mail.in,+91-75575-91836,CORPORATE,1963-07-30
+CUST0001057,Priya Joshi,priya.joshi566@outlook.com,7611491316,GOVERNMENT,1998-11-10
+CUST0001058,Divya Gupta,divya.gupta472@mail.in,6444945443,CORPORATE,1971-01-29
+CUST0001059,Joseph Reddy,joseph.reddy289@yahoo.com,+91 8164388317,RETAIL,2001-11-18
+CUST0001060,Fathima Silva,fathima.silva460@gmail.com,+91-83103-99315,GOVERNMENT,1983-07-18
+CUST0001061,Asha Iyer,no email,+91-83055-20340,RETAIL,2003-06-26
+CUST0001062,Liam Patel,liam.patel636@gmail.com,+91-70787-16168,RETAIL,1978-01-04
+CUST0001063,Yuki Garcia,yuki.garcia278@outlook.com,+91-86049-56605,GOVERNMENT,1986-10-06
+CUST0001064,Nikhil Nair,nikhil.nair445@example.com,+91-61695-72200,GOVERNMENT,1964-01-18
+CUST0001065,Liam Wang,asha.nair@,84282 11673,CORPORATE,1965-05-27
+CUST0001066,José Thomas,josé.thomas55@example.com,+91-69239-69372,RETAIL,2004-07-07
+CUST0001067,Renée Patel,renée.patel393@gmail.com,7330805169,SME,1982-03-24
+CUST0001068,Manoj Bose,manoj.bose256@example.com,+91-87872-00977,GOVERNMENT,1988-03-12
+CUST0001069,Grace Silva,grace.silva184@example.com,+91 6125651788,RETAIL,1992-06-15
+CUST0001070,Vikram Fernández,vikram.fernández752@mail.in,+91-60862-01913,GOVERNMENT,1978-02-23
+CUST0001071,Sneha Brown,sneha.brown808@gmail.com,8942594724,CORPORATE,1969-11-02
+CUST0001072,J. Fernández,josé.fernández701@gmail.com,+91 7192544992,SME,1975-10-11
+CUST0001073,Renée Bose,renée.bose706@outlook.com,9546592551,CORPORATE,1959-05-21
+CUST0001074,Arjun Varghese,arjun.varghese840@outlook.com,8950032496,SME,31/12/1985
+CUST0001075,Zoë Pillai,zoë.pillai628@gmail.com,6095418583,SME,1954-02-02
+CUST0001076,Nikhil Khan,nikhil.khan639@yahoo.com,70327 11246,RETAIL,1992-08-09
+CUST0001077,Sofia Shetty,sofia.shetty662@example.com,+91-93200-08062,CORPORATE,2001-11-24
+CUST0001078,Anjali Nair,anjali.nair628@yahoo.com,76389 86928,RETAIL,1999-06-05
+CUST0001079,Arjun O'Brien,arjun.obrien742@mail.in,+91-66671-72314,RETAIL,1992-11-16
+CUST0001053,Manoj Silva,manoj.silva824@gmail.com,+91 6735873557,GOVERNMENT,1988-10-18
+CUST0001081,Lakshmi O'Brien,lakshmi.obrien399@mail.in,76877 80063,CORPORATE,1979-06-24
+CUST0001082,Meera Bose,meera.bose933@yahoo.com,+91 6011925200,CORPORATE,1965-05-23
+CUST0001014,Sofia Wang,sofia.wang30@outlook.com,+91 9439575513,CORPORATE,1952-07-04
+CUST0001084,Neha Joshi,neha.joshi103@gmail.com,+91 7455640544,SME,2001-13-01
+CUST0001085,Neha Shetty,neha.shetty764@example.com,+91 6681570893,SME,1952-10-12
+CUST0001086,Asha Mathew,asha.mathew207@gmail.com,65717 27958,CORPORATE,1975-11-14
+CUST0001087,Nikhil Garcia,nikhil.garcia238@yahoo.com,+91 6178155166,VIP,1994-09-15
+CUST0001088,Liam Kumar,liam.kumar311@example.com,+91 00000,CORPORATE,1973-08-12
+CUST0001089,M. Silva,manoj.silva824@gmail.com,+91 6735873557,CORPORATE,1988-10-18
+CUST0001090,Renée Khan,renée.khan165@outlook.com,74121 36224,GOVERNMENT,1971-03-12
+CUST0001091,Anjali Smith,anjali.smith934@outlook.com,7670066384,RETAIL,1959-08-03
+CUST0001092,Yuki Nair,yuki.nair759@example.com,+91 9393217654,GOVERNMENT,1971-09-27
+CUST0001093,Yuki Garcia,yuki.garcia730@outlook.com,9770968250,GOVERNMENT,1990-02-31
+CUST0001094,Priya Das,priya.das557@yahoo.com,+91 7851978378,SME,1969-07-19
+CUST0001095,Omar Wang,omar.wang971@yahoo.com,7681950446,RETAIL,1990-12-29
+,Omar Fernández,omar.fernández431@mail.in,+91-81346-83673,CORPORATE,1981-08-04
+CUST0001097,Meera Haddad,meera.haddad818@example.com,+91-72567-48275,SME,1967-05-01
+CUST0001098,Ayesha Gupta,ayesha.gupta696@example.com,+91 6453457769,SME,1966-09-05
+CUST0001099,Manoj Müller,manoj.müller395@gmail.com,82859 00314,RETAIL,1955-02-13
+CUST0001100,Fathima Patel,fathima.patel795@outlook.com,+91-73682-99184,GOVERNMENT,1990-07-19

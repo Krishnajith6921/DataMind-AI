@@ -1,0 +1,807 @@
+{
+  "source": "SYNTHETIC_GENERATOR",
+  "seed": 7,
+  "record_count": 100,
+  "customers": [
+    {
+      "customer_code": "CUST0001001",
+      "customer_name": "Emily Reddy",
+      "email": "emily.reddy405@gmail.com",
+      "phone": "+91 6590830166",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1954-05-02"
+    },
+    {
+      "customer_code": "CUST0001002",
+      "customer_name": "Ana Menon",
+      "email": "ana.menon847@gmail.com",
+      "phone": "+91-79099-60308",
+      "customer_type": "SME",
+      "date_of_birth": "2000-09-23"
+    },
+    {
+      "customer_code": "CUST0001003",
+      "customer_name": "Karthik Bose",
+      "email": "karthik.bose316@yahoo.com",
+      "phone": "+91-69935-18190",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "2000-04-06"
+    },
+    {
+      "customer_code": "CUST0001004",
+      "customer_name": "Ana Tanaka",
+      "email": "ana.tanaka322@mail.in",
+      "phone": "9543231948",
+      "customer_type": "SME",
+      "date_of_birth": "1991-10-09"
+    },
+    {
+      "customer_code": "CUST0001005",
+      "customer_name": "Neha Shetty",
+      "email": "neha.shetty75@mail.in",
+      "phone": "92527 60189",
+      "customer_type": "SME",
+      "date_of_birth": "1960-08-04"
+    },
+    {
+      "customer_code": "CUST0001003",
+      "customer_name": "Karthik Bose",
+      "email": "karthik.bose316@yahoo.com",
+      "phone": "+91-69935-18190",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "2000-04-06"
+    },
+    {
+      "customer_code": "CUST0001007",
+      "customer_name": "Sneha Shetty",
+      "email": "sneha.shetty120@gmail.com",
+      "phone": "7423667127",
+      "customer_type": "",
+      "date_of_birth": "1994-04-17"
+    },
+    {
+      "customer_code": "CUST0001008",
+      "customer_name": "Suresh Garcia",
+      "email": "suresh.garcia426@example.com",
+      "phone": "+91-72122-33079",
+      "customer_type": "SME",
+      "date_of_birth": "1982-03-10"
+    },
+    {
+      "customer_code": "CUST0001009",
+      "customer_name": "Rohan Gupta",
+      "email": "rohan.gupta548@mail.in",
+      "phone": "8289078666",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1983-02-16"
+    },
+    {
+      "customer_code": "CUST0001010",
+      "customer_name": "Yuki Menon",
+      "email": "yuki.menon196@yahoo.com",
+      "phone": "+91 9215901092",
+      "customer_type": "SME",
+      "date_of_birth": "1956-01-16"
+    },
+    {
+      "customer_code": "CUST0001011",
+      "customer_name": "Meera Müller",
+      "email": "meera.müller213@yahoo.com",
+      "phone": "8595711777",
+      "customer_type": "SME",
+      "date_of_birth": "1983-10-03"
+    },
+    {
+      "customer_code": "CUST0001012",
+      "customer_name": "Anjali Wang",
+      "email": "anjali.wang351@example.com",
+      "phone": "78038 52808",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1973-10-02"
+    },
+    {
+      "customer_code": "CUST0001013",
+      "customer_name": "Ayesha Mathew",
+      "email": "ayesha.mathew376@outlook.com",
+      "phone": "+91-78885-39336",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1964-12-26"
+    },
+    {
+      "customer_code": "CUST0001014",
+      "customer_name": "Sofia Wang",
+      "email": "sofia.wang30@outlook.com",
+      "phone": "+91 9439575513",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1952-07-04"
+    },
+    {
+      "customer_code": "CUST0001015",
+      "customer_name": "James Kumar",
+      "email": "james.kumar495@gmail.com",
+      "phone": "+91 9511637265",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "2004-10-01"
+    },
+    {
+      "customer_code": "CUST0001016",
+      "customer_name": "Vikram Wang",
+      "email": "vikram.wang163@yahoo.com",
+      "phone": "+91-62972-99752",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1965-04-02"
+    },
+    {
+      "customer_code": "CUST0001017",
+      "customer_name": "Anjali Mathew",
+      "email": "asha.nair@",
+      "phone": "73043 48395",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1962-06-29"
+    },
+    {
+      "customer_code": "CUST0001018",
+      "customer_name": "Sofia O'Brien",
+      "email": "sofia.obrien470@mail.in",
+      "phone": "+91 9828288072",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "2002-05-03"
+    },
+    {
+      "customer_code": "CUST0001019",
+      "customer_name": "José Shetty",
+      "email": "josé.shetty743@mail.in",
+      "phone": "+91-65888-71803",
+      "customer_type": "SME",
+      "date_of_birth": "1960-10-18"
+    },
+    {
+      "customer_code": "CUST0001020",
+      "customer_name": "Anjali Mathew",
+      "email": "anjali.mathew464@gmail.com",
+      "phone": "6759898347",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "2000-05-24"
+    },
+    {
+      "customer_code": "CUST0001021",
+      "customer_name": "Ayesha Fernández",
+      "email": "ayesha.fernández573@example.com",
+      "phone": "+91-76167-51361",
+      "customer_type": "SME",
+      "date_of_birth": "1968-03-05"
+    },
+    {
+      "customer_code": "CUST0001022",
+      "customer_name": "Rohan Garcia",
+      "email": "rohan.garcia659@yahoo.com",
+      "phone": "8273167232",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1982-11-08"
+    },
+    {
+      "customer_code": "CUST0001023",
+      "customer_name": "Lakshmi Khan",
+      "email": "lakshmi.khan327@outlook.com",
+      "phone": "65877 06589",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1958-04-10"
+    },
+    {
+      "customer_code": "CUST0001024",
+      "customer_name": "Fathima O'Brien",
+      "email": "fathima.obrien108@outlook.com",
+      "phone": "8024264628",
+      "customer_type": "SME",
+      "date_of_birth": "1957-07-17"
+    },
+    {
+      "customer_code": "CUST0001025",
+      "customer_name": "Arjun Haddad",
+      "email": "arjun.haddad705@example.com",
+      "phone": "+91 6401419314",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1966-06-13"
+    },
+    {
+      "customer_code": "CUST0001026",
+      "customer_name": "Omar Fernández",
+      "email": "omar.fernández938@mail.in",
+      "phone": "70831 24023",
+      "customer_type": "SME",
+      "date_of_birth": "1974-01-12"
+    },
+    {
+      "customer_code": "CUST0001004",
+      "customer_name": "Ana Tanaka",
+      "email": "ana.tanaka322@mail.in",
+      "phone": "9543231948",
+      "customer_type": "SME",
+      "date_of_birth": "1991-10-09"
+    },
+    {
+      "customer_code": "CUST0001028",
+      "customer_name": "Ana Brown",
+      "email": "ana.brown507@example.com",
+      "phone": "+91 8335326502",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1998-12-23"
+    },
+    {
+      "customer_code": "CUST0001029",
+      "customer_name": "Ayesha Gupta",
+      "email": "ayesha.gupta168@gmail.com",
+      "phone": "98493 40722",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1954-12-21"
+    },
+    {
+      "customer_code": "CUST0001030",
+      "customer_name": "Liam Thomas",
+      "email": "liam.thomas996@outlook.com",
+      "phone": "7043520561",
+      "customer_type": "SME",
+      "date_of_birth": "1999-01-30"
+    },
+    {
+      "customer_code": "CUST0001031",
+      "customer_name": "Lakshmi Pillai",
+      "email": "lakshmi.pillai517@gmail.com",
+      "phone": "+91-81269-06044",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1950-06-12"
+    },
+    {
+      "customer_code": "CUST0001032",
+      "customer_name": "Renée Müller",
+      "email": "x@y",
+      "phone": "+91-95724-92086",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1963-12-06"
+    },
+    {
+      "customer_code": "CUST0001033",
+      "customer_name": "Fathima Sharma",
+      "email": "fathima.sharma32@yahoo.com",
+      "phone": "81678 00837",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1953-10-03"
+    },
+    {
+      "customer_code": "CUST0001034",
+      "customer_name": "Meera Wang",
+      "email": "meera.wang955@mail.in",
+      "phone": "12345",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1995-02-15"
+    },
+    {
+      "customer_code": "CUST0001035",
+      "customer_name": "José Fernández",
+      "email": "josé.fernández701@gmail.com",
+      "phone": "+91 7192544992",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1975-10-11"
+    },
+    {
+      "customer_code": "CUST0001036",
+      "customer_name": "Suresh Brown",
+      "email": "suresh.brown102@example.com",
+      "phone": "+91 8847771834",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1969-07-13"
+    },
+    {
+      "customer_code": "CUST0001037",
+      "customer_name": "Grace Sharma",
+      "email": "grace.sharma840@example.com",
+      "phone": "86331 91284",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1995-06-14"
+    },
+    {
+      "customer_code": "CUST0001038",
+      "customer_name": "Seán Das",
+      "email": "seán.das909@outlook.com",
+      "phone": "77760 20776",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1960-02-10"
+    },
+    {
+      "customer_code": "CUST0001039",
+      "customer_name": "Neha Shtety",
+      "email": "neha.shetty75@mail.in",
+      "phone": "92527 60189",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1960-08-04"
+    },
+    {
+      "customer_code": "CUST0001040",
+      "customer_name": "Suresh Müller",
+      "email": "no email",
+      "phone": "6423468535",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1975-03-06"
+    },
+    {
+      "customer_code": "CUST0001041",
+      "customer_name": "Nikhil Wang",
+      "email": "nikhil.wang83@example.com",
+      "phone": "9924708227",
+      "customer_type": "SME",
+      "date_of_birth": "1954-06-10"
+    },
+    {
+      "customer_code": "CUST0001042",
+      "customer_name": "Ayesha Wang",
+      "email": "ayesha.wang757@example.com",
+      "phone": "7478612213",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1973-05-05"
+    },
+    {
+      "customer_code": "CUST0001043",
+      "customer_name": "James Tanaka",
+      "email": "james.tanaka461@yahoo.com",
+      "phone": "73125 81535",
+      "customer_type": "",
+      "date_of_birth": "1988-05-06"
+    },
+    {
+      "customer_code": "CUST0001044",
+      "customer_name": "Chen Gupta",
+      "email": "chen.gupta764@yahoo.com",
+      "phone": "+91-94507-49528",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1997-01-09"
+    },
+    {
+      "customer_code": "CUST0001045",
+      "customer_name": "  JOSÉ   shetty ",
+      "email": "josé.shetty743@mail.in",
+      "phone": "+91-65888-71803",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1960-10-18"
+    },
+    {
+      "customer_code": "CUST0001046",
+      "customer_name": "Fathima Reddy",
+      "email": "fathima.reddy156@gmail.com",
+      "phone": "+91-91800-23904",
+      "customer_type": "SME",
+      "date_of_birth": "1996-11-11"
+    },
+    {
+      "customer_code": "CUST0001047",
+      "customer_name": "Ayesha Fernánedz",
+      "email": "ayesha.fernández573@example.com",
+      "phone": "+91-76167-51361",
+      "customer_type": "SME",
+      "date_of_birth": "1968-03-05"
+    },
+    {
+      "customer_code": "CUST0001048",
+      "customer_name": "Joseph Joshi",
+      "email": "joseph.joshi539@mail.in",
+      "phone": "70640 03761",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1971-01-23"
+    },
+    {
+      "customer_code": "CUST0001049",
+      "customer_name": "Liam Pillai",
+      "email": "liam.pillai505@outlook.com",
+      "phone": "+91-95630-48137",
+      "customer_type": "SME",
+      "date_of_birth": "1953-01-22"
+    },
+    {
+      "customer_code": "CUST0001050",
+      "customer_name": "Lakshmi Pillai",
+      "email": "lakshmi.pillai477@outlook.com",
+      "phone": "+91-81979-23760",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1969-11-13"
+    },
+    {
+      "customer_code": "CUST0001051",
+      "customer_name": "Rahul Shetty",
+      "email": "rahul.shetty146@gmail.com",
+      "phone": "+91-62675-11253",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1987-04-08"
+    },
+    {
+      "customer_code": "CUST0001052",
+      "customer_name": "Chen Silva",
+      "email": "chen.silva383@example.com",
+      "phone": "+91-71014-15618",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1979-10-05"
+    },
+    {
+      "customer_code": "CUST0001053",
+      "customer_name": "Manoj Silva",
+      "email": "manoj.silva824@gmail.com",
+      "phone": "+91 6735873557",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1988-10-18"
+    },
+    {
+      "customer_code": "CUST0001054",
+      "customer_name": "Yuki Menon",
+      "email": "yuki.menon385@example.com",
+      "phone": "+91 6043195545",
+      "customer_type": "SME",
+      "date_of_birth": "1953-02-16"
+    },
+    {
+      "customer_code": "CUST0001055",
+      "customer_name": "Emily Fernández",
+      "email": "emily.fernández283@gmail.com",
+      "phone": "+91-60317-76467",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1976-09-06"
+    },
+    {
+      "customer_code": "CUST0001056",
+      "customer_name": "Manoj Silva",
+      "email": "manoj.silva709@mail.in",
+      "phone": "+91-75575-91836",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1963-07-30"
+    },
+    {
+      "customer_code": "CUST0001057",
+      "customer_name": "Priya Joshi",
+      "email": "priya.joshi566@outlook.com",
+      "phone": "7611491316",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1998-11-10"
+    },
+    {
+      "customer_code": "CUST0001058",
+      "customer_name": "Divya Gupta",
+      "email": "divya.gupta472@mail.in",
+      "phone": "6444945443",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1971-01-29"
+    },
+    {
+      "customer_code": "CUST0001059",
+      "customer_name": "Joseph Reddy",
+      "email": "joseph.reddy289@yahoo.com",
+      "phone": "+91 8164388317",
+      "customer_type": "RETAIL",
+      "date_of_birth": "2001-11-18"
+    },
+    {
+      "customer_code": "CUST0001060",
+      "customer_name": "Fathima Silva",
+      "email": "fathima.silva460@gmail.com",
+      "phone": "+91-83103-99315",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1983-07-18"
+    },
+    {
+      "customer_code": "CUST0001061",
+      "customer_name": "Asha Iyer",
+      "email": "no email",
+      "phone": "+91-83055-20340",
+      "customer_type": "RETAIL",
+      "date_of_birth": "2003-06-26"
+    },
+    {
+      "customer_code": "CUST0001062",
+      "customer_name": "Liam Patel",
+      "email": "liam.patel636@gmail.com",
+      "phone": "+91-70787-16168",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1978-01-04"
+    },
+    {
+      "customer_code": "CUST0001063",
+      "customer_name": "Yuki Garcia",
+      "email": "yuki.garcia278@outlook.com",
+      "phone": "+91-86049-56605",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1986-10-06"
+    },
+    {
+      "customer_code": "CUST0001064",
+      "customer_name": "Nikhil Nair",
+      "email": "nikhil.nair445@example.com",
+      "phone": "+91-61695-72200",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1964-01-18"
+    },
+    {
+      "customer_code": "CUST0001065",
+      "customer_name": "Liam Wang",
+      "email": "asha.nair@",
+      "phone": "84282 11673",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1965-05-27"
+    },
+    {
+      "customer_code": "CUST0001066",
+      "customer_name": "José Thomas",
+      "email": "josé.thomas55@example.com",
+      "phone": "+91-69239-69372",
+      "customer_type": "RETAIL",
+      "date_of_birth": "2004-07-07"
+    },
+    {
+      "customer_code": "CUST0001067",
+      "customer_name": "Renée Patel",
+      "email": "renée.patel393@gmail.com",
+      "phone": "7330805169",
+      "customer_type": "SME",
+      "date_of_birth": "1982-03-24"
+    },
+    {
+      "customer_code": "CUST0001068",
+      "customer_name": "Manoj Bose",
+      "email": "manoj.bose256@example.com",
+      "phone": "+91-87872-00977",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1988-03-12"
+    },
+    {
+      "customer_code": "CUST0001069",
+      "customer_name": "Grace Silva",
+      "email": "grace.silva184@example.com",
+      "phone": "+91 6125651788",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1992-06-15"
+    },
+    {
+      "customer_code": "CUST0001070",
+      "customer_name": "Vikram Fernández",
+      "email": "vikram.fernández752@mail.in",
+      "phone": "+91-60862-01913",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1978-02-23"
+    },
+    {
+      "customer_code": "CUST0001071",
+      "customer_name": "Sneha Brown",
+      "email": "sneha.brown808@gmail.com",
+      "phone": "8942594724",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1969-11-02"
+    },
+    {
+      "customer_code": "CUST0001072",
+      "customer_name": "J. Fernández",
+      "email": "josé.fernández701@gmail.com",
+      "phone": "+91 7192544992",
+      "customer_type": "SME",
+      "date_of_birth": "1975-10-11"
+    },
+    {
+      "customer_code": "CUST0001073",
+      "customer_name": "Renée Bose",
+      "email": "renée.bose706@outlook.com",
+      "phone": "9546592551",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1959-05-21"
+    },
+    {
+      "customer_code": "CUST0001074",
+      "customer_name": "Arjun Varghese",
+      "email": "arjun.varghese840@outlook.com",
+      "phone": "8950032496",
+      "customer_type": "SME",
+      "date_of_birth": "31/12/1985"
+    },
+    {
+      "customer_code": "CUST0001075",
+      "customer_name": "Zoë Pillai",
+      "email": "zoë.pillai628@gmail.com",
+      "phone": "6095418583",
+      "customer_type": "SME",
+      "date_of_birth": "1954-02-02"
+    },
+    {
+      "customer_code": "CUST0001076",
+      "customer_name": "Nikhil Khan",
+      "email": "nikhil.khan639@yahoo.com",
+      "phone": "70327 11246",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1992-08-09"
+    },
+    {
+      "customer_code": "CUST0001077",
+      "customer_name": "Sofia Shetty",
+      "email": "sofia.shetty662@example.com",
+      "phone": "+91-93200-08062",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "2001-11-24"
+    },
+    {
+      "customer_code": "CUST0001078",
+      "customer_name": "Anjali Nair",
+      "email": "anjali.nair628@yahoo.com",
+      "phone": "76389 86928",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1999-06-05"
+    },
+    {
+      "customer_code": "CUST0001079",
+      "customer_name": "Arjun O'Brien",
+      "email": "arjun.obrien742@mail.in",
+      "phone": "+91-66671-72314",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1992-11-16"
+    },
+    {
+      "customer_code": "CUST0001053",
+      "customer_name": "Manoj Silva",
+      "email": "manoj.silva824@gmail.com",
+      "phone": "+91 6735873557",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1988-10-18"
+    },
+    {
+      "customer_code": "CUST0001081",
+      "customer_name": "Lakshmi O'Brien",
+      "email": "lakshmi.obrien399@mail.in",
+      "phone": "76877 80063",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1979-06-24"
+    },
+    {
+      "customer_code": "CUST0001082",
+      "customer_name": "Meera Bose",
+      "email": "meera.bose933@yahoo.com",
+      "phone": "+91 6011925200",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1965-05-23"
+    },
+    {
+      "customer_code": "CUST0001014",
+      "customer_name": "Sofia Wang",
+      "email": "sofia.wang30@outlook.com",
+      "phone": "+91 9439575513",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1952-07-04"
+    },
+    {
+      "customer_code": "CUST0001084",
+      "customer_name": "Neha Joshi",
+      "email": "neha.joshi103@gmail.com",
+      "phone": "+91 7455640544",
+      "customer_type": "SME",
+      "date_of_birth": "2001-13-01"
+    },
+    {
+      "customer_code": "CUST0001085",
+      "customer_name": "Neha Shetty",
+      "email": "neha.shetty764@example.com",
+      "phone": "+91 6681570893",
+      "customer_type": "SME",
+      "date_of_birth": "1952-10-12"
+    },
+    {
+      "customer_code": "CUST0001086",
+      "customer_name": "Asha Mathew",
+      "email": "asha.mathew207@gmail.com",
+      "phone": "65717 27958",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1975-11-14"
+    },
+    {
+      "customer_code": "CUST0001087",
+      "customer_name": "Nikhil Garcia",
+      "email": "nikhil.garcia238@yahoo.com",
+      "phone": "+91 6178155166",
+      "customer_type": "VIP",
+      "date_of_birth": "1994-09-15"
+    },
+    {
+      "customer_code": "CUST0001088",
+      "customer_name": "Liam Kumar",
+      "email": "liam.kumar311@example.com",
+      "phone": "+91 00000",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1973-08-12"
+    },
+    {
+      "customer_code": "CUST0001089",
+      "customer_name": "M. Silva",
+      "email": "manoj.silva824@gmail.com",
+      "phone": "+91 6735873557",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1988-10-18"
+    },
+    {
+      "customer_code": "CUST0001090",
+      "customer_name": "Renée Khan",
+      "email": "renée.khan165@outlook.com",
+      "phone": "74121 36224",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1971-03-12"
+    },
+    {
+      "customer_code": "CUST0001091",
+      "customer_name": "Anjali Smith",
+      "email": "anjali.smith934@outlook.com",
+      "phone": "7670066384",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1959-08-03"
+    },
+    {
+      "customer_code": "CUST0001092",
+      "customer_name": "Yuki Nair",
+      "email": "yuki.nair759@example.com",
+      "phone": "+91 9393217654",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1971-09-27"
+    },
+    {
+      "customer_code": "CUST0001093",
+      "customer_name": "Yuki Garcia",
+      "email": "yuki.garcia730@outlook.com",
+      "phone": "9770968250",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1990-02-31"
+    },
+    {
+      "customer_code": "CUST0001094",
+      "customer_name": "Priya Das",
+      "email": "priya.das557@yahoo.com",
+      "phone": "+91 7851978378",
+      "customer_type": "SME",
+      "date_of_birth": "1969-07-19"
+    },
+    {
+      "customer_code": "CUST0001095",
+      "customer_name": "Omar Wang",
+      "email": "omar.wang971@yahoo.com",
+      "phone": "7681950446",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1990-12-29"
+    },
+    {
+      "customer_code": null,
+      "customer_name": "Omar Fernández",
+      "email": "omar.fernández431@mail.in",
+      "phone": "+91-81346-83673",
+      "customer_type": "CORPORATE",
+      "date_of_birth": "1981-08-04"
+    },
+    {
+      "customer_code": "CUST0001097",
+      "customer_name": "Meera Haddad",
+      "email": "meera.haddad818@example.com",
+      "phone": "+91-72567-48275",
+      "customer_type": "SME",
+      "date_of_birth": "1967-05-01"
+    },
+    {
+      "customer_code": "CUST0001098",
+      "customer_name": "Ayesha Gupta",
+      "email": "ayesha.gupta696@example.com",
+      "phone": "+91 6453457769",
+      "customer_type": "SME",
+      "date_of_birth": "1966-09-05"
+    },
+    {
+      "customer_code": "CUST0001099",
+      "customer_name": "Manoj Müller",
+      "email": "manoj.müller395@gmail.com",
+      "phone": "82859 00314",
+      "customer_type": "RETAIL",
+      "date_of_birth": "1955-02-13"
+    },
+    {
+      "customer_code": "CUST0001100",
+      "customer_name": "Fathima Patel",
+      "email": "fathima.patel795@outlook.com",
+      "phone": "+91-73682-99184",
+      "customer_type": "GOVERNMENT",
+      "date_of_birth": "1990-07-19"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+source_row_no,issue,detail
+6,exact_duplicate,exact copy of row 3
+7,unknown_type,customer_type ''
+17,invalid_email,email 'asha.nair@'
+27,exact_duplicate,exact copy of row 4
+32,invalid_email,email 'x@y'
+34,invalid_phone,phone '12345'
+39,near_duplicate,"near duplicate of row 5 (typo in last name), new customer_code"
+40,invalid_email,email 'no email'
+43,unknown_type,customer_type ''
+45,near_duplicate,"near duplicate of row 19 (different case and spacing), new customer_code"
+47,near_duplicate,"near duplicate of row 21 (typo in last name), new customer_code"
+61,invalid_email,email 'no email'
+65,invalid_email,email 'asha.nair@'
+72,near_duplicate,"near duplicate of row 35 (first name shortened to initial), new customer_code"
+74,invalid_date,date_of_birth '31/12/1985'
+80,exact_duplicate,exact copy of row 53
+83,exact_duplicate,exact copy of row 14
+84,invalid_date,date_of_birth '2001-13-01'
+87,unknown_type,customer_type 'VIP'
+88,invalid_phone,phone '+91 00000'
+89,near_duplicate,"near duplicate of row 53 (first name shortened to initial), new customer_code"
+93,invalid_date,date_of_birth '1990-02-31'
+96,missing_code,customer_code missing
