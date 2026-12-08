@@ -1,0 +1,40 @@
+-- =====================================================================
+-- DataMind AI | PKG_DM_DUPLICATE (specification)
+-- Finds records that look like the same customer.
+--
+-- MVP matching (exact + normalised; fuzzy name matching comes later):
+--   * two records are compared only if they share a normalised email or
+--     the same last 10 phone digits ("blocking" - avoids comparing all pairs)
+--   * score = name 40 + email 30 + phone 20 + date of birth 10   (max 100)
+--     values are normalised first: 'ASHA  nair ' = 'Asha Nair',
+--     '+91 98765 43210' = '9876543210', ' A@Mail.com' = 'a@mail.com'
+--   * score >= 60 -> same group
+-- =====================================================================
+CREATE OR REPLACE PACKAGE PKG_DM_DUPLICATE AS
+
+  C_WEIGHT_NAME  CONSTANT NUMBER := 40;
+  C_WEIGHT_EMAIL CONSTANT NUMBER := 30;
+  C_WEIGHT_PHONE CONSTANT NUMBER := 20;
+  C_WEIGHT_DOB   CONSTANT NUMBER := 10;
+  C_THRESHOLD    CONSTANT NUMBER := 60;
+
+  -- Finds duplicate groups for a READY batch (after validation):
+  --   * inside the batch (later rows vs earlier rows)
+  --   * against existing customers in DM_CUSTOMER_MASTER
+  -- Rows that may be duplicates are HELD: status VALID/WARNING -> DUPLICATE,
+  -- so processing will not load them until a person reviews the group.
+  -- Safe to run again: previous groups of the batch are replaced.
+  -- The batch stays READY.
+  -- P_ERR_STATUS: 0 = success, 1 = error (see P_ERR_MSG)
+  PROCEDURE DETECT_BATCH_DUPLICATES_PRC (
+    P_BATCH_ID   IN  NUMBER,
+    P_ERR_STATUS OUT NUMBER,
+    P_ERR_MSG    OUT VARCHAR2);
+
+  -- One row per group member: group info + the member's data + evidence.
+  PROCEDURE GET_DUPLICATE_GROUPS_PRC (
+    P_BATCH_ID IN  NUMBER,
+    P_RESULT   OUT SYS_REFCURSOR);
+
+END PKG_DM_DUPLICATE;
+/

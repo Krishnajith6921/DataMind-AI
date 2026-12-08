@@ -36,6 +36,10 @@ PROMPT ===== PKG_DM_VALIDATION =====
 @database/05_packages/pkg_dm_validation.pks
 @database/05_packages/pkg_dm_validation.pkb
 
+PROMPT ===== PKG_DM_DUPLICATE =====
+@database/05_packages/pkg_dm_duplicate.pks
+@database/05_packages/pkg_dm_duplicate.pkb
+
 PROMPT ===== Seed data (safe to re-run) =====
 @database/08_seed_data/01_validation_rules.sql
 

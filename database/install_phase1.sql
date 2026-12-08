@@ -26,6 +26,8 @@ PROMPT ===== Tables =====
 @database/01_schema/06_dm_validation_result.sql
 @database/01_schema/07_dm_database_incident.sql
 @database/01_schema/08_dm_audit_log.sql
+@database/01_schema/09_dm_duplicate_group.sql
+@database/01_schema/10_dm_duplicate_member.sql
 
 PROMPT ===== Indexes =====
 @database/03_indexes/01_phase1_indexes.sql
