@@ -117,7 +117,7 @@ th{font-weight:600}
     <a class="st" href="#ingestion"><span class="dot"></span><div><strong>Rows staged</strong><span>PKG_DM_INGESTION</span><em>UPLOADED</em></div></a>
     <a class="st" href="#validation"><span class="dot"></span><div><strong>Rules checked</strong><span>PKG_DM_VALIDATION</span><em>READY</em></div></a>
     <a class="st" href="#duplicate"><span class="dot"></span><div><strong>Copies found</strong><span>PKG_DM_DUPLICATE</span><em>READY</em></div></a>
-    <a class="st next" href="#next"><span class="dot"></span><div><strong>Loaded to master</strong><span>next step</span><em>COMPLETED</em></div></a>
+    <a class="st" href="#ingestion"><span class="dot"></span><div><strong>Loaded to master</strong><span>PKG_DM_INGESTION</span><em>COMPLETED</em></div></a>
   </nav>
   <p style="margin-top:14px;font-size:14px;color:var(--soft)">Under every station, the batch status it leaves behind. <code>PKG_DM_UTIL</code> is not a station: every package calls it.</p>
 </div></section>
@@ -147,8 +147,8 @@ th{font-weight:600}
 <main id="pkgs"></main>
 
 <section class="band pkg" id="next"><div class="wrap">
-  <h2>Coming next: loading the clean rows</h2>
-  <p><code>PROCESS_CUSTOMER_BATCH_PRC</code> will copy every VALID and WARNING row into <code>DM_CUSTOMER_MASTER</code>, using BULK COLLECT and FORALL … SAVE EXCEPTIONS, and finish the batch as COMPLETED or PARTIAL. Its card appears here once it is built.</p>
+  <h2>Coming next: the API and the dashboard</h2>
+  <p>The database pipeline is complete. Next, a FastAPI service will call these same procedures over HTTP (upload a file, run each step, read the summary and findings), and a React dashboard will show batches, charts and duplicate groups. <code>tools/run_pipeline.py</code> already runs every step from Python.</p>
   <h3 style="margin:22px 0 8px">Where each piece lives</h3>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Piece</th><th>File</th><th>Tests</th></tr></thead>
@@ -238,12 +238,16 @@ from DM_BATCH_SUMMARY_V where batch_id = 58;`},
 {id:'ingestion',name:'PKG_DM_INGESTION',title:'Unpacking the file',
  role:'Turns a JSON document of customers into rows in DM_STAGING_CUSTOMER, all at once, exactly as received.',
  analogy:'A cookie cutter pressed over the dough: one press, and every customer in the JSON becomes a neat row.',
- file:'database/05_packages/pkg_dm_ingestion.pks / .pkb · tools/load_customers_json.py',tests:'test_pkg_dm_ingestion.sql (30)',
+ file:'database/05_packages/pkg_dm_ingestion.pks / .pkb · tools/load_customers_json.py',tests:'test_pkg_dm_ingestion.sql (30) · test_process_customer_batch.sql (31)',
  r:[
  {n:'IMPORT_CUSTOMER_DATA_PRC',k:'Procedure',sig:'(P_BATCH_ID, P_CUSTOMER_DATA CLOB, P_ERR_STATUS OUT, P_ERR_MSG OUT)',w:'Checks the JSON, then stages every customer in one INSERT and moves the batch CREATED → UPLOADED.',kid:'Unpacking a delivery onto shelves, each item labelled with its place in the box, and refusing a box that is broken.',
   i:'Batch id, the JSON text {"customers":[…]}',o:'Status 0/1, message',
   s:['Refuse empty data, text that IS NOT JSON STRICT, or no customers array','Lock the batch; only a CREATED batch may receive data (so no file is loaded twice)','INSERT … SELECT FROM JSON_TABLE: one row per customer, row number by FOR ORDINALITY','A date that is not a real YYYY-MM-DD becomes NULL; the original stays in SOURCE_PAYLOAD','Count unreadable dates, set TOTAL_RECORDS, status UPLOADED','Attempt row in DM_BATCH_DETAILS, audit, COMMIT'],
-  c:['JSON_TABLE','FOR ORDINALITY','IS JSON STRICT','JSON_EXISTS','TO_DATE … DEFAULT NULL ON CONVERSION ERROR','Set-based INSERT','CLOB']}
+  c:['JSON_TABLE','FOR ORDINALITY','IS JSON STRICT','JSON_EXISTS','TO_DATE … DEFAULT NULL ON CONVERSION ERROR','Set-based INSERT','CLOB']},
+ {n:'PROCESS_CUSTOMER_BATCH_PRC',k:'Procedure',sig:'(P_BATCH_ID, P_ERR_STATUS OUT, P_ERR_MSG OUT)',w:'Copies every VALID and WARNING row of a READY batch into DM_CUSTOMER_MASTER, cleaned, and finishes the batch.',kid:'Moving checked boxes onto the store shelves a trolley-load at a time. A box that will not fit is set aside with a note; the rest keep moving.',
+  i:'Batch id',o:'Status 0/1, message (PARTIAL still counts as 0)',
+  s:['Lock; batch must be READY','Cursor picks VALID and WARNING rows not already in the master, cleaned (name spaces, lower-case email, +91 phone)','BULK COLLECT 5,000 rows at a time','FORALL … SAVE EXCEPTIONS inserts the whole chunk; failed rows are collected from SQL%BULK_EXCEPTIONS','Failed rows → FAILED, loaded rows → PROCESSED','Any failure → PARTIAL (retry later), otherwise COMPLETED; counters, attempt row, audit, COMMIT'],
+  c:['BULK COLLECT … LIMIT','FORALL','SAVE EXCEPTIONS','SQL%BULK_EXCEPTIONS','PRAGMA EXCEPTION_INIT','RECORD and TABLE OF types','Explicit cursor']}
  ],
  sql:`select source_row_no, customer_name, email, date_of_birth,
        json_value(source_payload, '$.date_of_birth') date_as_sent
