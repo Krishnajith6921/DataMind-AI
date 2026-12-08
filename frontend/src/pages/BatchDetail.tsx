@@ -57,7 +57,8 @@ export default function BatchDetail() {
     ['Created', `${when(b.created_date)} by ${b.created_by}`],
     ['Started', when(b.start_date)],
     ['Finished', when(b.end_date)],
-    ['Took', duration(b.duration_seconds)],
+    ['Work time', duration(b.processing_seconds)],
+    ['Elapsed (incl. waiting)', duration(b.duration_seconds)],
     ['Step attempts', num(b.attempts)],
     ['Correlation id', b.correlation_id ?? '–'],
   ]

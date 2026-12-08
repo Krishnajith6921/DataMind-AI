@@ -43,9 +43,17 @@ SELECT
     m.CREATED_DATE,
     m.START_DATE,
     m.END_DATE,
+    -- elapsed: first work started -> finished (includes waiting between steps)
     CASE WHEN m.START_DATE IS NOT NULL THEN
       ROUND((CAST(NVL(m.END_DATE, SYSTIMESTAMP) AS DATE) - CAST(m.START_DATE AS DATE)) * 86400)
     END AS DURATION_SECONDS,
+    -- work time: how long the steps themselves ran, summed from the attempt history
+    (SELECT ROUND(SUM(EXTRACT(DAY    FROM (d.END_DATE - d.START_DATE)) * 86400
+                    + EXTRACT(HOUR   FROM (d.END_DATE - d.START_DATE)) * 3600
+                    + EXTRACT(MINUTE FROM (d.END_DATE - d.START_DATE)) * 60
+                    + EXTRACT(SECOND FROM (d.END_DATE - d.START_DATE))), 2)
+       FROM DM_BATCH_DETAILS d
+      WHERE d.BATCH_ID = m.BATCH_ID AND d.END_DATE IS NOT NULL) AS PROCESSING_SECONDS,
     -- which buttons the dashboard may show
     (SELECT LISTAGG(t.COLUMN_VALUE, ',') WITHIN GROUP (ORDER BY t.COLUMN_VALUE)
        FROM TABLE(SYS.ODCIVARCHAR2LIST('CREATED','UPLOADED','VALIDATING','READY','PROCESSING',

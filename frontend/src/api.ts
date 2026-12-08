@@ -21,7 +21,8 @@ export interface BatchListItem {
   success_pct: number | null
   created_date: string
   end_date: string | null
-  duration_seconds: number | null
+  duration_seconds: number | null      // elapsed, including waiting between steps
+  processing_seconds: number | null    // time the steps themselves ran
   next_allowed_statuses: string | null
 }
 

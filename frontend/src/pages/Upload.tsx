@@ -95,6 +95,7 @@ export default function Upload() {
 
         <div className="panel">
           <h2>Steps</h2>
+          <p className="muted small">Each step is a PL/SQL procedure. They run in this order and stop at the first problem; the time each one took appears here.</p>
           <ol className="steps">
             {STEPS.map((step) => {
               const st = stepState(step)

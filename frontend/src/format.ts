@@ -10,8 +10,16 @@ export const day = (iso?: string | null) => (iso ? iso.slice(0, 10) : '–')
 /** "2026-12-08T21:18:00.123" -> "2026-12-08 21:18" */
 export const when = (iso?: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') : '–')
 
-export const duration = (s?: number | null) =>
-  s == null ? '–' : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`
+/** 0.07 -> "0.07 s", 42 -> "42 s", 754 -> "12 min 34 s", 82898 -> "23 h 1 min", 200000 -> "2 d 7 h" */
+export const duration = (s?: number | null) => {
+  if (s == null) return '–'
+  if (s < 10) return `${Number(s.toFixed(2))} s`
+  if (s < 60) return `${Math.round(s)} s`
+  const t = Math.round(s)
+  if (t < 3600) return `${Math.floor(t / 60)} min ${t % 60} s`
+  if (t < 86400) return `${Math.floor(t / 3600)} h ${Math.floor((t % 3600) / 60)} min`
+  return `${Math.floor(t / 86400)} d ${Math.floor((t % 86400) / 3600)} h`
+}
 
 /** Short, plain names for rule codes where the code itself reads badly. */
 const RULE_LABELS: Record<string, string> = {

@@ -40,7 +40,7 @@ export default function Batches() {
         <div className="scroll panel flush">
           <table className="stack">
             <thead>
-              <tr><th>Batch</th><th>Status</th><th className="r">Rows</th><th className="w-bar">Outcome</th><th className="r">Success</th><th>Created</th><th className="r">Took</th></tr>
+              <tr><th>Batch</th><th>Status</th><th className="r">Rows</th><th className="w-bar">Outcome</th><th className="r">Success</th><th>Created</th><th className="r">Work time</th></tr>
             </thead>
             <tbody>
               {data.map((b) => (
@@ -63,7 +63,7 @@ export default function Batches() {
                   </td>
                   <td className="r">{pct(b.success_pct)}</td>
                   <td className="nowrap">{when(b.created_date)}</td>
-                  <td className="r nowrap">{duration(b.duration_seconds)}</td>
+                  <td className="r nowrap">{duration(b.processing_seconds)}</td>
                 </tr>
               ))}
             </tbody>

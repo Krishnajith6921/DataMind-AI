@@ -86,7 +86,7 @@ def list_batches(
             """select batch_id, batch_name, source_name, source_file_name, batch_status,
                       staged_rows, rows_processed, rows_valid, rows_warning, rows_invalid,
                       rows_duplicate, rows_failed, success_pct, created_date, end_date,
-                      duration_seconds, next_allowed_statuses
+                      duration_seconds, processing_seconds, next_allowed_statuses
                  from dm_batch_summary_v
                 where (:s is null or batch_status = upper(:s))
                 order by batch_id desc
