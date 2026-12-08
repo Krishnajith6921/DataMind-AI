@@ -1,0 +1,21 @@
+source_row_no,issue,detail
+9,invalid_email,email 'x@y'
+11,missing_code,customer_code missing
+16,invalid_email,email 'asha.nair@'
+21,invalid_date,date_of_birth '1990-02-31'
+28,future_birth_date,date_of_birth in the future
+31,exact_duplicate,exact copy of row 18
+39,near_duplicate,"near duplicate of row 19 (different case and spacing), new customer_code"
+45,invalid_email,email 'asha.nair@'
+47,missing_name,name empty or only spaces
+48,near_duplicate,"near duplicate of row 34 (different case and spacing), new customer_code"
+50,invalid_phone,phone '+91 00000'
+56,exact_duplicate,exact copy of row 46
+68,invalid_email,email 'no email'
+70,exact_duplicate,exact copy of row 5
+72,invalid_date,date_of_birth 'yesterday'
+76,near_duplicate,"near duplicate of row 15 (different case and spacing), new customer_code"
+79,unknown_type,customer_type 'retail '
+94,near_duplicate,"near duplicate of row 62 (different case and spacing), new customer_code"
+96,near_duplicate,"near duplicate of row 25 (different case and spacing), new customer_code"
+97,future_birth_date,date_of_birth in the future

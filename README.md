@@ -4,7 +4,25 @@ AI-powered Oracle database intelligence platform: PL/SQL data-quality engine, du
 
 **Stack:** Oracle PL/SQL · Python / FastAPI · React · LLM API (provider TBD)
 
-> Status: December MVP in progress. The data pipeline (import → validate → detect duplicates → load), its REST API and a first React dashboard are working.
+> **Status: MVP complete (December 2026).** Upload a customer file and it is imported, validated against configurable rules, checked for duplicates and loaded into a clean customer master, with every step visible in a React dashboard. AI features (SQL assistant, incident analysis), SQL performance monitoring and anomaly detection are next.
+
+## Screenshots
+
+**Overview:** where every record ended up, and which rules find the most problems.
+
+![Overview](documentation/screenshots/overview.png)
+
+**Upload:** drop a JSON or CSV file; each step is a PL/SQL procedure and its time is shown.
+
+![Upload](documentation/screenshots/upload.png)
+
+**Batch detail:** row outcomes, step history and batch details.
+
+![Batch detail](documentation/screenshots/batch-detail.png)
+
+**Duplicates:** each group with the evidence for the match; candidates are held for review, never deleted.
+
+![Duplicates](documentation/screenshots/duplicates.png)
 
 ## How it works
 
@@ -21,7 +39,15 @@ JSON / CSV file ──► batch CREATED ──► rows staged (UPLOADED) ──�
 | `PKG_DM_VALIDATION` | 10 configurable rules run as set-based dynamic SQL with bind variables |
 | `PKG_DM_DUPLICATE` | Normalised, weighted matching inside a batch and against existing customers |
 
-On the 200-row sample file with 45 planted problems, validation finds 34 of 34 and duplicate detection 17 of 17, with no false positives.
+On the 200-row sample file with 45 planted problems, validation finds 34 of 34 and duplicate detection 17 of 17, with no false positives. Re-uploading a file loads nothing new: every row is recognised as an existing customer.
+
+Sample files in `sample-data/` (all people are synthetic; each file has an `_issues.csv` answer key):
+
+| File | Rows | Use |
+|---|---|---|
+| `customers.json` / `.csv` | 200 | The reference sample (codes from `CUST0000001`) |
+| `customers_new.csv` | 100 | New customers (codes from `CUST0001001`) |
+| `customers_demo.csv` | 100 | New customers for a demo upload (codes from `CUST0002001`) |
 
 ## Repository layout
 
