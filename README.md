@@ -4,17 +4,35 @@ AI-powered Oracle database intelligence platform: PL/SQL data-quality engine, du
 
 **Stack:** Oracle PL/SQL · Python / FastAPI · React · LLM API (provider TBD)
 
-> Status: Phase 1 — Oracle foundation (complete): core tables, `PKG_DM_UTIL`, `PKG_DM_BATCH`, 94 automated tests
+> Status: December MVP in progress. The data pipeline (import → validate → detect duplicates → load) and its REST API are complete; the React dashboard is next.
+
+## How it works
+
+```
+JSON / CSV file ──► batch CREATED ──► rows staged (UPLOADED) ──► rules checked (READY)
+                ──► duplicates found ──► clean rows loaded to DM_CUSTOMER_MASTER (COMPLETED / PARTIAL)
+```
+
+| Package | Job |
+|---|---|
+| `PKG_DM_UTIL` | Normalisation helpers, correlation ids, incident and audit logging |
+| `PKG_DM_BATCH` | Create batches, status rules, summary, retry |
+| `PKG_DM_INGESTION` | JSON import with `JSON_TABLE`; bulk load to the master with `FORALL … SAVE EXCEPTIONS` |
+| `PKG_DM_VALIDATION` | 10 configurable rules run as set-based dynamic SQL with bind variables |
+| `PKG_DM_DUPLICATE` | Normalised, weighted matching inside a batch and against existing customers |
+
+On the 200-row sample file with 45 planted problems, validation finds 34 of 34 and duplicate detection 17 of 17, with no false positives.
 
 ## Repository layout
 
 | Folder | Contents |
 |---|---|
-| `database/` | Numbered SQL install scripts (schema, packages, seed data, tests) |
-| `ai-service/` | FastAPI service for AI orchestration |
+| `database/` | Numbered SQL install scripts (schema, packages, views, seed data, tests) |
+| `ai-service/` | FastAPI service (REST API over the PL/SQL packages) |
 | `frontend/` | React dashboard |
-| `documentation/` | Requirements, architecture, API and benchmark docs |
-| `sample-data/` | Synthetic customer CSV/JSON |
+| `tools/` | Python helpers: file loader, whole-pipeline runner |
+| `documentation/` | Design docs and the code study guide |
+| `sample-data/` | Synthetic customer generator, 200-row sample and its answer key |
 
 ## Local setup
 
@@ -25,20 +43,64 @@ AI-powered Oracle database intelligence platform: PL/SQL data-quality engine, du
    sqlplus / as sysdba @database/00_setup/01_create_schema.sql
    ```
 2. Copy `.env.example` to `.env` and set `ORACLE_PASSWORD` (avoid `@`, quotes and `$` — sqlplus treats `@` as the start of a server address).
-3. Connect: `sqlplus DATAMIND_AI@127.0.0.1:1521/FREEPDB1`
-4. From the project root, install in this order (connected as `DATAMIND_AI`):
+3. From the project root, connected as `DATAMIND_AI` (`sqlplus DATAMIND_AI@127.0.0.1:1521/FREEPDB1`), install in this order:
    ```
    @database/install_phase1.sql      -- tables and indexes (once)
-   @database/install_packages.sql    -- packages and views (safe to re-run)
+   @database/install_packages.sql    -- packages, views and seed rules (safe to re-run)
    ```
-5. Run the tests:
+4. Python environment:
    ```
-   @database/09_test_scripts/test_pkg_dm_util.sql
-   @database/09_test_scripts/test_pkg_dm_batch.sql
+   python -m venv .venv
+   .venv/Scripts/python -m pip install -r ai-service/requirements.txt
    ```
+
+## Run
+
+**API** (then open http://127.0.0.1:8000/docs):
+```
+.venv/Scripts/python -m uvicorn app.main:app --app-dir ai-service --reload
+```
+
+**Whole pipeline from the command line:**
+```
+.venv/Scripts/python tools/run_pipeline.py sample-data/customers.json
+```
+
+### Main endpoints
+
+| Method | Endpoint | Does |
+|---|---|---|
+| GET | `/api/health` | API and database check |
+| GET | `/api/batches` | List batches (`?status=COMPLETED`) |
+| POST | `/api/batches` | Create a batch |
+| POST | `/api/batches/{id}/upload` | Upload a `.json` or `.csv` file |
+| POST | `/api/batches/{id}/validate` · `/detect-duplicates` · `/process` · `/retry` · `/status` | Run one step |
+| GET | `/api/batches/{id}` | Summary with counts and next allowed statuses |
+| GET | `/api/batches/{id}/errors` · `/rows` · `/duplicates` | Findings, staged rows, duplicate groups with evidence |
+| POST | `/api/pipeline/run` | Upload a file and run every step |
+| GET | `/api/stats/overview` | Totals for the dashboard |
+
+Every response carries an `X-Correlation-ID` header; the same id is written to the audit log and incidents.
+
+## Tests
+
+```
+-- database (sqlplus, from the project root)
+@database/09_test_scripts/test_pkg_dm_util.sql
+@database/09_test_scripts/test_pkg_dm_batch.sql
+@database/09_test_scripts/test_pkg_dm_ingestion.sql
+@database/09_test_scripts/test_pkg_dm_validation.sql
+@database/09_test_scripts/test_pkg_dm_duplicate.sql
+@database/09_test_scripts/test_process_customer_batch.sql
+```
+```
+# API
+.venv/Scripts/python -m pytest ai-service/tests -v
+```
 
 ## Conventions
 
 - Public `PKG_DM_` procedures return `P_ERR_STATUS` (0 = success, 1 = error) and `P_ERR_MSG` instead of raising, and own their transaction (COMMIT on success, ROLLBACK on failure).
 - Unexpected errors are written to `DM_DATABASE_INCIDENT` in an autonomous transaction, so they survive the rollback.
 - Audit rows (`DM_AUDIT_LOG`) are part of the business transaction: kept only if the action is committed.
+- The API maps procedure messages to HTTP codes: not found → 404, wrong state → 409, bad input → 400, unexpected `ORA-` error → 500.

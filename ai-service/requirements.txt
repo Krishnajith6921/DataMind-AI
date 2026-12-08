@@ -1,0 +1,11 @@
+# DataMind AI - API service
+# Install from the project root:  .venv/Scripts/python -m pip install -r ai-service/requirements.txt
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+pydantic-settings==2.15.0
+oracledb==26.2.0
+
+# tests
+pytest==9.2.0
+httpx==0.29.0
