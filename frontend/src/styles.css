@@ -83,6 +83,15 @@ h3 { font-size: 16px; margin: 0; }
 .legend b { font-variant-numeric: tabular-nums; text-align: right; }
 .legend small { color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
 
+/* overview: batches by status */
+h2.sub { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.status-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.status-list li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 3em; gap: 12px; align-items: center; }
+.status-list a:hover { text-decoration: none; }
+.status-track { height: 10px; background: var(--tint); border-radius: 3px; overflow: hidden; }
+.status-track i { display: block; height: 100%; background: var(--accent); }
+.status-list b { text-align: right; font-variant-numeric: tabular-nums; }
+
 /* tables */
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }

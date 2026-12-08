@@ -13,8 +13,16 @@ export const when = (iso?: string | null) => (iso ? iso.slice(0, 16).replace('T'
 export const duration = (s?: number | null) =>
   s == null ? '–' : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`
 
+/** Short, plain names for rule codes where the code itself reads badly. */
+const RULE_LABELS: Record<string, string> = {
+  CUST_CODE_UNIQUE: 'Code already used',
+  CUST_DOB_REQUIRED: 'Birth date required',
+  CUST_DOB_RANGE: 'Birth date range',
+}
+
 /** CUST_EMAIL_FORMAT -> "Email format" */
 export const ruleLabel = (code: string) => {
+  if (RULE_LABELS[code]) return RULE_LABELS[code]
   const t = code.replace(/^CUST_/, '').replace(/_/g, ' ').toLowerCase()
   return t.charAt(0).toUpperCase() + t.slice(1)
 }

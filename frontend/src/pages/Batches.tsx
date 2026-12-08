@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { duration, num, pct, when } from '../format'
 import { useAsync } from '../hooks'
@@ -17,7 +16,10 @@ const FILTERS = [
 ]
 
 export default function Batches() {
-  const [status, setStatus] = useState('')
+  // the filter lives in the address (?status=COMPLETED), so links and the back button work
+  const [params, setParams] = useSearchParams()
+  const status = params.get('status') ?? ''
+  const setStatus = (v: string) => setParams(v ? { status: v } : {})
   const { data, error, loading, reload } = useAsync(() => api.batches(status || undefined), [status])
 
   return (

@@ -50,6 +50,17 @@ export default function Overview() {
             { key: 'failed', label: 'Failed to load', value: t.failed, color: 'var(--fail)' },
             { key: 'waiting', label: 'Not finished yet', value: waiting, color: 'var(--muted)' },
           ]} />
+
+          <h2 className="sub">Batches by status</h2>
+          <ul className="status-list">
+            {data.batches_by_status.map((s) => (
+              <li key={s.batch_status}>
+                <Link to={`/batches?status=${s.batch_status}`}><StatusBadge status={s.batch_status} /></Link>
+                <span className="status-track"><i style={{ width: `${(s.batches / Math.max(1, t.batches)) * 100}%` }} /></span>
+                <b>{num(s.batches)}</b>
+              </li>
+            ))}
+          </ul>
         </Panel>
 
         <Panel title="Findings by rule">
