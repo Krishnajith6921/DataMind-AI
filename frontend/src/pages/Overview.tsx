@@ -16,7 +16,8 @@ export default function Overview() {
   const loadedPct = t.records ? Math.round((t.loaded * 100) / t.records) : 0
   const waiting = Math.max(0, t.records - t.loaded - t.invalid - t.duplicates - t.failed)
   const rules = data.findings_by_rule.map((r) => ({ ...r, label: ruleLabel(r.rule_code) }))
-  const recent = [...data.recent_batches].reverse().map((b) => ({
+  // batches without rows (e.g. cancelled before upload) stay in the table, not in the chart
+  const recent = [...data.recent_batches].reverse().filter((b) => b.staged_rows > 0).map((b) => ({
     name: `#${b.batch_id}`, Loaded: b.rows_processed, Invalid: b.rows_invalid, Duplicate: b.rows_duplicate,
   }))
 
@@ -70,7 +71,7 @@ export default function Overview() {
                 <BarChart data={rules} layout="vertical" margin={{ top: 0, right: 44, left: 0, bottom: 0 }}>
                   <CartesianGrid horizontal={false} stroke="var(--rule)" />
                   <XAxis type="number" allowDecimals={false} tick={{ fill: 'var(--soft)', fontSize: 12 }} stroke="var(--rule)" />
-                  <YAxis type="category" dataKey="label" width={128} tick={{ fill: 'var(--ink)', fontSize: 13 }} stroke="var(--rule)" />
+                  <YAxis type="category" dataKey="label" width={150} tick={{ fill: 'var(--ink)', fontSize: 13 }} stroke="var(--rule)" />
                   <Tooltip cursor={{ fill: 'var(--tint)' }} contentStyle={tooltipStyle}
                            formatter={(v: number, _n, p) => [num(v), p.payload.severity === 'WARNING' ? 'Warnings' : 'Errors']} />
                   <Bar dataKey="findings" radius={[0, 3, 3, 0]} label={{ position: 'right', fill: 'var(--ink)', fontSize: 12 }}>
@@ -94,9 +95,9 @@ export default function Overview() {
                 <YAxis allowDecimals={false} tick={{ fill: 'var(--soft)', fontSize: 12 }} stroke="var(--rule)" />
                 <Tooltip cursor={{ fill: 'var(--tint)' }} contentStyle={tooltipStyle} />
                 <Legend wrapperStyle={{ fontSize: 13 }} />
-                <Bar dataKey="Loaded" stackId="a" fill="var(--ok)" />
-                <Bar dataKey="Invalid" stackId="a" fill="var(--bad)" />
-                <Bar dataKey="Duplicate" stackId="a" fill="var(--dup)" />
+                <Bar dataKey="Loaded" stackId="a" fill="var(--ok)" maxBarSize={72} />
+                <Bar dataKey="Invalid" stackId="a" fill="var(--bad)" maxBarSize={72} />
+                <Bar dataKey="Duplicate" stackId="a" fill="var(--dup)" maxBarSize={72} />
               </BarChart>
             </ResponsiveContainer>
           </div>
