@@ -110,6 +110,19 @@ export interface DuplicateGroup {
   members: DuplicateMember[]
 }
 
+export interface StepRun {
+  step_name: 'UPLOAD' | 'VALIDATE' | 'DEDUPLICATE' | 'PROCESS'
+  attempt_no: number
+  step_status: 'RUNNING' | 'COMPLETED' | 'PARTIAL' | 'FAILED'
+  start_date: string
+  end_date: string | null
+  processed_count: number
+  success_count: number
+  failed_count: number
+  error_message: string | null
+  seconds: number | null
+}
+
 export interface PipelineStep { step: string; seconds: number }
 export interface PipelineResult { batch_id: number; steps: PipelineStep[]; summary: BatchSummary }
 
@@ -164,6 +177,7 @@ export const api = {
     request<ErrorsPage>(`/batches/${id}/errors${query({ severity, offset, limit })}`),
   rows: (id: number, record_status?: string, offset = 0, limit = 50) =>
     request<{ items: StagedRow[] }>(`/batches/${id}/rows${query({ record_status, offset, limit })}`),
+  steps: (id: number) => request<{ items: StepRun[] }>(`/batches/${id}/steps`),
   duplicates: (id: number) =>
     request<{ group_count: number; groups: DuplicateGroup[] }>(`/batches/${id}/duplicates`),
   action: (id: number, action: BatchAction) => post<BatchSummary>(`/batches/${id}/${action}`),

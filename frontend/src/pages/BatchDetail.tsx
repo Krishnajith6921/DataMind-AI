@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, type BatchAction, type BatchSummary } from '../api'
-import { duration, num, pct, ROW_STATUS, when } from '../format'
+import { duration, num, pct, ROW_STATUS, STEP_COUNTS, STEP_LABELS, when } from '../format'
 import { useAsync } from '../hooks'
 import { ErrorBox, Loading, OutcomeBar, StatusBadge } from '../ui'
 import DuplicatesTab from './batch/DuplicatesTab'
@@ -22,6 +22,35 @@ function actionsFor(b: BatchSummary): { action: BatchAction; label: string; prim
     case 'PARTIAL': return [{ action: 'retry', label: 'Retry', primary: true }]
     default: return []
   }
+}
+
+/** Every run of every step for this batch, from DM_BATCH_DETAILS. */
+function StepHistory({ id, version }: { id: number; version: number }) {
+  const { data, error } = useAsync(() => api.steps(id), [id, version])
+  if (error) return <p className="muted small">Step history unavailable: {error}</p>
+  if (!data) return null
+  if (data.items.length === 0) return <p className="muted small">No steps have run yet.</p>
+  return (
+    <ol className="history">
+      {data.items.map((s) => {
+        const [okLabel, badLabel] = STEP_COUNTS[s.step_name] ?? ['ok', 'failed']
+        return (
+          <li key={`${s.step_name}-${s.attempt_no}`} className={`h-${s.step_status.toLowerCase()}`}>
+            <div>
+              <b>{STEP_LABELS[s.step_name] ?? s.step_name}</b>
+              {s.attempt_no > 1 && <span className="muted small"> · attempt {s.attempt_no}</span>}
+              <div className="muted small">
+                {num(s.success_count)} {okLabel}{badLabel && ` · ${num(s.failed_count)} ${badLabel}`}
+                {s.step_status !== 'COMPLETED' && ` · ${s.step_status.toLowerCase()}`}
+              </div>
+            </div>
+            <span className="nowrap muted small">{when(s.start_date)}</span>
+            <span className="r nowrap">{duration(s.seconds)}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
 }
 
 export default function BatchDetail() {
@@ -107,6 +136,8 @@ export default function BatchDetail() {
             PROCESSED: b.rows_processed, VALID: b.rows_valid, WARNING: b.rows_warning, INVALID: b.rows_invalid,
             DUPLICATE: b.rows_duplicate, FAILED: b.rows_failed, NEW: b.rows_new,
           }).map(([k, v]) => ({ key: k, label: ROW_STATUS[k].label, value: v, color: ROW_STATUS[k].color }))} />
+          <h2 className="sub">Step history</h2>
+          <StepHistory id={id} version={version} />
         </section>
         <section className="panel">
           <h2>Details</h2>

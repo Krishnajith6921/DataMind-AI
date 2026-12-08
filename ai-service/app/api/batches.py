@@ -180,6 +180,23 @@ def errors(
     return {"batch_id": batch_id, "total": total, "by_rule": by_rule, "items": items}
 
 
+@router.get("/batches/{batch_id}/steps", summary="Step history: every run of upload, validate, deduplicate, process")
+def steps(batch_id: int, conn: oracledb.Connection = Depends(get_conn)):
+    batch_summary(conn, batch_id)
+    with conn.cursor() as cur:
+        cur.execute(
+            """select step_name, attempt_no, step_status, start_date, end_date,
+                      processed_count, success_count, failed_count, error_message,
+                      round(extract(day    from (end_date - start_date)) * 86400
+                          + extract(hour   from (end_date - start_date)) * 3600
+                          + extract(minute from (end_date - start_date)) * 60
+                          + extract(second from (end_date - start_date)), 3) as seconds
+                 from dm_batch_details
+                where batch_id = :b
+                order by start_date, detail_id""", b=batch_id)
+        return {"batch_id": batch_id, "items": rows(cur)}
+
+
 @router.get("/batches/{batch_id}/rows", summary="Staged rows, optionally filtered by record status")
 def staged_rows(
     batch_id: int,

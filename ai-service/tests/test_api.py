@@ -99,6 +99,10 @@ def test_full_flow_step_by_step(client):
     rows = client.get(f"/api/batches/{batch_id}/rows", params={"record_status": "processed"}).json()["items"]
     assert [x["customer_code"] for x in rows] == ["TA01", "TA04"]
 
+    history = client.get(f"/api/batches/{batch_id}/steps").json()["items"]
+    assert [s["step_name"] for s in history] == ["UPLOAD", "VALIDATE", "DEDUPLICATE", "PROCESS"]
+    assert all(s["step_status"] == "COMPLETED" and s["seconds"] >= 0 for s in history)
+
     r = client.post(f"/api/batches/{batch_id}/process")
     assert r.status_code == 409          # COMPLETED cannot be processed again
 

@@ -51,4 +51,17 @@ export const STEP_LABELS: Record<string, string> = {
   validate: 'Check validation rules',
   detect_duplicates: 'Find duplicates',
   process: 'Load to customer master',
+  // the same steps as stored in DM_BATCH_DETAILS.STEP_NAME
+  UPLOAD: 'Import file into staging',
+  VALIDATE: 'Check validation rules',
+  DEDUPLICATE: 'Find duplicates',
+  PROCESS: 'Load to customer master',
+}
+
+/** What the three counts of a step run mean, per step. */
+export const STEP_COUNTS: Record<string, [string, string]> = {
+  UPLOAD: ['rows staged', ''],
+  VALIDATE: ['passed', 'invalid'],
+  DEDUPLICATE: ['groups', 'rows held'],
+  PROCESS: ['loaded', 'failed'],
 }

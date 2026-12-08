@@ -90,7 +90,10 @@ export default function Upload() {
           <button className="btn primary wide" disabled={!file || running} onClick={run}>
             {running ? 'Running…' : 'Run pipeline'}
           </button>
-          <p className="muted small">Try the sample files in <span className="mono">sample-data/</span>: customers.json or customers.csv.</p>
+          <p className="muted small">
+            Try <span className="mono">sample-data/customers_new.csv</span>: 100 customers not loaded yet.
+            Uploading a file again shows the other side: its customers are recognised as already existing.
+          </p>
         </div>
 
         <div className="panel">

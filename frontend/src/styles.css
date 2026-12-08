@@ -92,6 +92,15 @@ h2.sub { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule);
 .status-track i { display: block; height: 100%; background: var(--accent); }
 .status-list b { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* batch detail: step history */
+.history { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.history li { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.5em; gap: 12px; align-items: center;
+  padding: 8px 12px; border-left: 3px solid var(--ok); background: var(--tint); border-radius: 0 6px 6px 0; }
+.history li.h-partial { border-left-color: var(--warn); }
+.history li.h-failed { border-left-color: var(--bad); }
+.history li.h-running { border-left-color: var(--accent); }
+@media (max-width: 600px) { .history li { grid-template-columns: minmax(0, 1fr) 4.5em; } .history li > span.muted { display: none; } }
+
 /* tables */
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
