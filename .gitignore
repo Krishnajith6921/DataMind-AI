@@ -24,3 +24,6 @@ build/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Office temporary lock files
+~$*
