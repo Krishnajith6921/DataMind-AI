@@ -24,5 +24,20 @@ CREATE OR REPLACE PACKAGE PKG_DM_INGESTION AS
     P_ERR_STATUS    OUT NUMBER,
     P_ERR_MSG       OUT VARCHAR2);
 
+  -- Loads the checked rows of a READY batch into DM_CUSTOMER_MASTER.
+  --   * loads VALID and WARNING rows; INVALID and DUPLICATE rows stay behind
+  --   * values are cleaned on the way in: name spaces collapsed, email
+  --     lower-case, phone as +91 + 10 digits
+  --   * fast bulk load: BULK COLLECT in chunks + FORALL ... SAVE EXCEPTIONS,
+  --     so one bad row does not stop the others
+  --   * rows that fail to load become FAILED; the batch ends PARTIAL
+  --     (retry with PKG_DM_BATCH.RETRY_FAILED_BATCH_PRC), otherwise COMPLETED
+  --   * a row already in the master (SOURCE_STAGING_ID) is never loaded twice
+  -- P_ERR_STATUS: 0 = success (also when PARTIAL), 1 = error (see P_ERR_MSG)
+  PROCEDURE PROCESS_CUSTOMER_BATCH_PRC (
+    P_BATCH_ID   IN  NUMBER,
+    P_ERR_STATUS OUT NUMBER,
+    P_ERR_MSG    OUT VARCHAR2);
+
 END PKG_DM_INGESTION;
 /

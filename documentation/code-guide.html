@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataMind Code Guide</title>
+<meta name="claude:search" content="A study guide to the DataMind AI Oracle PL/SQL code: a pipeline diagram from JSON file to checked customer rows, then one card per package, function and procedure with plain-language explanation, inputs, outputs, steps, concepts and a query to try. Readers tick each card when they understand it and a progress meter fills. Like an annotated textbook or a field guide for a codebase.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, exact, friendly
+   IDEA a scientific plate / textbook figure: one large labelled diagram, then numbered specimens (each routine) with callouts
+   PICTURE the data pipeline drawn as one bold route with stations; a token travels it
+   COLOUR white ground, ink #10131a, carmine for "what goes wrong", prussian blue for "the main path"
+   TYPE Literata for everything readable, IBM Plex Mono for code names
+   LAYOUT title + progress across the top, full-width route below it; then rule-of-thumb figures; then package sections of cards in two columns, one on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e7e9ee);--soft:light-dark(#4a5160,#a9b0bd);--red:light-dark(#c1121f,#ff6b74);--blue:light-dark(#0b4f8a,#7cb4ee);--rule:light-dark(#dfe2e8,#2a303b);--tint:light-dark(#f4f7fb,#161b24);--code:light-dark(#eef2f8,#1b212c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+h3{font-size:19px;margin:0;line-height:1.3}
+p{margin:0 0 12px;max-width:68ch}
+code,.mono{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}
+.lede{font-size:18px;color:var(--soft);max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:end}
+.meter{border:1px solid var(--rule);padding:16px 18px;background:var(--tint)}
+.meter b{font-size:34px;line-height:1}
+.bar{height:10px;background:var(--rule);margin-top:10px}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .4s}
+.route{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:28px;padding-top:8px}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:36px;height:8px;background:var(--blue)}
+.route .tok{position:absolute;top:31px;left:8%;width:18px;height:18px;border-radius:50%;background:var(--red);animation:go 9s linear infinite}
+@keyframes go{to{left:calc(92% - 18px)}}
+@media(prefers-reduced-motion:reduce){.route .tok{animation:none;display:none}}
+.st{position:relative;text-align:center;text-decoration:none;color:inherit;padding:0 4px}
+.st .dot{display:block;width:40px;height:40px;border-radius:50%;margin:12px auto 10px;background:var(--bg);border:6px solid var(--blue)}
+.st.next .dot{border-style:dashed;border-color:var(--soft)}
+.st strong{display:block;font-size:16px;line-height:1.25}
+.st span{display:block;font-size:13.5px;color:var(--soft)}
+.st em{display:inline-block;margin-top:6px;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:13px;padding:1px 7px;border:1px solid var(--blue);color:var(--blue)}
+.st:hover strong{text-decoration:underline}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.lane{border-left:6px solid var(--blue);padding:10px 14px;background:var(--tint);margin-bottom:10px}
+.lane.r{border-color:var(--red)}
+.lane b{display:block}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.flow span{font-family:"IBM Plex Mono",monospace;font-size:13px;padding:2px 8px;border:1px solid var(--rule);background:var(--bg)}
+.flow span.x{border-color:var(--red);color:var(--red)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:6px 12px;border:1px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--blue);outline:none}
+.pkg{border-top:1px solid var(--rule)}
+.pkghead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-bottom:22px}
+.analogy{border-left:3px solid var(--red);padding:4px 14px;font-style:italic;color:var(--soft)}
+.card{border:1px solid var(--rule);padding:18px 18px 14px;background:var(--bg);display:flex;flex-direction:column}
+.card.done{border-color:var(--blue);background:var(--tint)}
+.card .kind{font-size:13px;color:var(--soft)}
+.card .name{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:16px;overflow-wrap:anywhere;color:var(--blue)}
+.card .kid{background:var(--tint);padding:8px 12px;margin:10px 0;font-size:15.5px}
+.card.done .kid{background:var(--bg)}
+.io{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;font-size:14.5px;margin:6px 0 10px}
+.io dt{color:var(--soft)}.io dd{margin:0}
+.card ol{margin:4px 0 10px;padding-left:22px;font-size:15px}
+.card ol li{margin-bottom:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.tags span{font-size:13px;padding:2px 8px;border:1px solid var(--blue);color:var(--blue)}
+.tick{margin-top:auto;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:15px;border-top:1px solid var(--rule);padding-top:10px}
+.tick input{width:22px;height:22px;accent-color:var(--blue)}
+.try{margin-top:22px;border:1px solid var(--rule)}
+.try header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;background:var(--tint);font-size:15px}
+.try pre{margin:0;padding:14px;background:var(--code);font:14px/1.5 "IBM Plex Mono",monospace;overflow-x:auto}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
+button:hover,button:focus-visible{background:var(--blue);color:var(--bg);outline:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+.foot{color:var(--soft);font-size:15px;border-top:1px solid var(--rule)}
+@media(max-width:900px){.top,.pkghead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .route{grid-template-columns:minmax(0,1fr);gap:0;padding-left:8px}
+ .route::before{left:27px;right:auto;top:20px;bottom:20px;width:8px;height:auto}
+ .route .tok{display:none}
+ .st{display:grid;grid-template-columns:52px minmax(0,1fr);text-align:left;align-items:center;gap:10px;padding:6px 0}
+ .st .dot{margin:0}
+ .st div{grid-column:2}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft)}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>How DataMind works, one piece at a time</h1>
+      <p class="lede">Five PL/SQL packages carry a customer file from raw JSON to checked, de-duplicated rows. Each card below explains one function or procedure: what it does, an everyday picture of it, its inputs and outputs, its steps and the ideas it uses.</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div><b id="done">0</b> of <span id="total">0</span> understood</div>
+      <div class="bar"><i id="fill"></i></div>
+      <p style="margin:10px 0 0;font-size:14px;color:var(--soft)">Tick “I understand this” on each card. Your ticks stay in this browser.</p>
+    </div>
+  </div>
+
+  <nav class="route" aria-label="Data pipeline">
+    <span class="tok" aria-hidden="true"></span>
+    <a class="st" href="#ingestion"><span class="dot"></span><div><strong>JSON file arrives</strong><span>generate_customers.py</span></div></a>
+    <a class="st" href="#batch"><span class="dot"></span><div><strong>Batch created</strong><span>PKG_DM_BATCH</span><em>CREATED</em></div></a>
+    <a class="st" href="#ingestion"><span class="dot"></span><div><strong>Rows staged</strong><span>PKG_DM_INGESTION</span><em>UPLOADED</em></div></a>
+    <a class="st" href="#validation"><span class="dot"></span><div><strong>Rules checked</strong><span>PKG_DM_VALIDATION</span><em>READY</em></div></a>
+    <a class="st" href="#duplicate"><span class="dot"></span><div><strong>Copies found</strong><span>PKG_DM_DUPLICATE</span><em>READY</em></div></a>
+    <a class="st next" href="#next"><span class="dot"></span><div><strong>Loaded to master</strong><span>next step</span><em>COMPLETED</em></div></a>
+  </nav>
+  <p style="margin-top:14px;font-size:14px;color:var(--soft)">Under every station, the batch status it leaves behind. <code>PKG_DM_UTIL</code> is not a station: every package calls it.</p>
+</div></section>
+
+<section class="band" style="background:var(--tint)"><div class="wrap grid2">
+  <div>
+    <h2>Every procedure has the same shape</h2>
+    <p>Learn this once and you can read all of them. A public procedure never crashes the caller: it always answers with <code>P_ERR_STATUS</code> (0 = OK, 1 = problem) and <code>P_ERR_MSG</code>.</p>
+    <div class="lane"><b>Happy path</b>
+      <div class="flow"><span>check inputs</span><span>lock the batch</span><span>do the work</span><span>audit note</span><span>COMMIT</span><span>status 0</span></div></div>
+    <div class="lane r"><b>Bad input → refuse()</b>
+      <div class="flow"><span>ROLLBACK</span><span>status 1</span><span>clear message</span></div></div>
+    <div class="lane r"><b>Unexpected error → EXCEPTION WHEN OTHERS</b>
+      <div class="flow"><span class="x">LOG_INCIDENT_PRC</span><span>ROLLBACK</span><span>status 1</span><span>Oracle’s message</span></div></div>
+  </div>
+  <div>
+    <h2>Two kinds of status</h2>
+    <p><b>The batch</b> (the whole file) moves along the route:</p>
+    <div class="flow"><span>CREATED</span><span>UPLOADED</span><span>VALIDATING</span><span>READY</span><span>PROCESSING</span><span>COMPLETED</span><span class="x">PARTIAL</span><span class="x">FAILED</span><span class="x">CANCELLED</span></div>
+    <p style="margin-top:14px"><b>Each row</b> (one customer) gets its own verdict:</p>
+    <div class="flow"><span>NEW</span><span>VALID</span><span>WARNING</span><span class="x">INVALID</span><span class="x">DUPLICATE</span><span>PROCESSED</span><span class="x">FAILED</span></div>
+    <p style="margin-top:14px">Two logs record everything: <b>DM_AUDIT_LOG</b> (pencil, kept only if the work is committed) and <b>DM_DATABASE_INCIDENT</b> (pen, kept even after a rollback).</p>
+  </div>
+</div></section>
+
+<nav class="nav scroll" aria-label="Sections" id="nav"></nav>
+<main id="pkgs"></main>
+
+<section class="band pkg" id="next"><div class="wrap">
+  <h2>Coming next: loading the clean rows</h2>
+  <p><code>PROCESS_CUSTOMER_BATCH_PRC</code> will copy every VALID and WARNING row into <code>DM_CUSTOMER_MASTER</code>, using BULK COLLECT and FORALL … SAVE EXCEPTIONS, and finish the batch as COMPLETED or PARTIAL. Its card appears here once it is built.</p>
+  <h3 style="margin:22px 0 8px">Where each piece lives</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Piece</th><th>File</th><th>Tests</th></tr></thead>
+    <tbody id="files"></tbody>
+  </table></div>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+  <p>Suggested order: the two figures above, then PKG_DM_UTIL, PKG_DM_BATCH, the summary view, PKG_DM_INGESTION, PKG_DM_VALIDATION and PKG_DM_DUPLICATE. Run each “Try it” query in your SQL worksheet as you go.</p>
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=[
+{id:'util',name:'PKG_DM_UTIL',title:'The toolbox everyone uses',
+ role:'Small helpers that every other package calls: clean up text, give each request a tracking number, and write the two kinds of log.',
+ analogy:'A factory’s tool wall: a ruler, a sticker printer, a pen notebook for accidents and a pencil register for who-did-what.',
+ file:'database/05_packages/pkg_dm_util.pks / .pkb',tests:'test_pkg_dm_util.sql (19)',
+ r:[
+ {n:'NORMALIZE_TEXT_FN',k:'Function',sig:'(P_TEXT) RETURN VARCHAR2',w:'Removes extra spaces, tabs and new lines, then upper-cases.',kid:'“  Asha    Nair ” becomes “ASHA NAIR”, so two spellings can be compared.',
+  i:'P_TEXT: any text',o:'Cleaned text, or NULL if the input was NULL',
+  s:['REGEXP_REPLACE turns every run of white space into one space','TRIM removes spaces at both ends','UPPER makes it capitals'],c:['DETERMINISTIC','REGEXP_REPLACE','[[:space:]]+']},
+ {n:'NORMALIZE_EMAIL_FN',k:'Function',sig:'(P_EMAIL) RETURN VARCHAR2',w:'Trims and lower-cases an email address.',kid:'“ Asha@Mail.COM ” becomes “asha@mail.com”.',
+  i:'P_EMAIL',o:'Cleaned email',s:['TRIM','LOWER'],c:['DETERMINISTIC']},
+ {n:'NORMALIZE_PHONE_FN',k:'Function',sig:'(P_PHONE) RETURN VARCHAR2',w:'Keeps only digits, plus a leading + if the number had one.',kid:'“+91 98765-43210” becomes “+919876543210”.',
+  i:'P_PHONE',o:'Digits (with +), or NULL if there were none',s:['REGEXP_REPLACE removes everything that is not 0–9','If the original started with +, put it back in front'],c:['[^0-9] means “not a digit”']},
+ {n:'NEW_CORRELATION_ID_FN',k:'Function',sig:'RETURN VARCHAR2',w:'Makes a brand-new random 32-character id.',kid:'The sticker printer: every call prints a new, never-repeated number.',
+  i:'nothing',o:'e.g. 3f9a…(32 characters)',s:['SYS_GUID() makes 16 random bytes','RAWTOHEX turns each byte into 2 readable characters'],c:['SYS_GUID','RAWTOHEX']},
+ {n:'SET_CORRELATION_ID_PRC',k:'Procedure',sig:'(P_CORRELATION_ID)',w:'Remembers the id the API sends, for the rest of this database session.',kid:'Sticking the front desk’s ticket on the box you are about to work on.',
+  i:'P_CORRELATION_ID (max 64 characters)',o:'nothing; the id is stored in g_correlation_id',s:['Refuse ids longer than 64 characters','Save it in the package variable'],c:['Package state: a variable that lives as long as the session']},
+ {n:'GET_CORRELATION_ID_FN',k:'Function',sig:'RETURN VARCHAR2',w:'Returns this session’s id, making one first if none was set.',kid:'Reading the sticker on the box. No sticker yet? Print one and stick it on.',
+  i:'nothing',o:'The current id',s:['If g_correlation_id is empty, call NEW_CORRELATION_ID_FN','Return it'],c:['Lazy creation']},
+ {n:'LOG_INCIDENT_PRC',k:'Procedure (2 versions)',sig:'(P_MODULE_NAME, P_PROCEDURE_NAME, P_BATCH_ID, P_CONTEXT [, P_INCIDENT_ID OUT])',w:'Saves an Oracle error with its code, message, full stack and the exact line it happened on.',kid:'The accident notebook, written in pen: even if the worker undoes the day’s work, the accident note stays.',
+  i:'Where it happened, optional batch id and JSON context',o:'P_INCIDENT_ID (only in the longer version)',
+  s:['Grab SQLCODE, SQLERRM, FORMAT_ERROR_STACK and FORMAT_ERROR_BACKTRACE straight away','insert_incident writes the row; if the context is not valid JSON, it tries again without it','COMMIT its own little transaction','If even logging fails, stay quiet so the real error is not hidden'],
+  c:['PRAGMA AUTONOMOUS_TRANSACTION','SQLCODE / SQLERRM','FORMAT_ERROR_BACKTRACE','Overloading']},
+ {n:'insert_incident',k:'Private helper inside LOG_INCIDENT_PRC',sig:'(p_ctx)',w:'The one INSERT into DM_DATABASE_INCIDENT. Nobody outside can call it.',kid:'The hand that actually writes in the notebook.',
+  i:'The context to store (or NULL)',o:'Fills P_INCIDENT_ID',s:['INSERT … RETURNING INCIDENT_ID INTO'],c:['Nested subprogram','RETURNING INTO']},
+ {n:'LOG_AUDIT_PRC',k:'Procedure',sig:'(P_ACTION_NAME, P_OBJECT_NAME, P_OBJECT_ID, P_OLD_VALUE, P_NEW_VALUE, P_ACTION_STATUS)',w:'Writes one “who did what, to what, when” row into DM_AUDIT_LOG.',kid:'The class register, written in pencil: if the action is cancelled, its note is rubbed out too.',
+  i:'Action, object, before/after values as JSON',o:'nothing',s:['INSERT with the session user and correlation id','No COMMIT: it is saved only if the caller commits'],c:['Same transaction as the business work']}
+ ],
+ sql:`select PKG_DM_UTIL.NORMALIZE_TEXT_FN('  Asha    Nair ') name_clean,
+       PKG_DM_UTIL.NORMALIZE_PHONE_FN('+91 98765-43210') phone_clean,
+       PKG_DM_UTIL.NEW_CORRELATION_ID_FN sticker
+from dual;`},
+
+{id:'batch',name:'PKG_DM_BATCH',title:'The front desk for batches',
+ role:'Creates a batch (one uploaded file), moves it from status to status by fixed rules, reports on it and gives failed ones a second chance.',
+ analogy:'The front desk of the factory: it writes each box into the register, hands out a ticket number, and is the traffic police for where a box may go next.',
+ file:'database/05_packages/pkg_dm_batch.pks / .pkb',tests:'test_pkg_dm_batch.sql (75)',
+ r:[
+ {n:'CREATE_BATCH_PRC',k:'Procedure',sig:'(P_BATCH_NAME, P_SOURCE_NAME, P_SOURCE_FILE_NAME, P_BATCH_ID OUT, P_ERR_STATUS OUT, P_ERR_MSG OUT)',w:'Adds a new batch with status CREATED and hands back its id.',kid:'A customer drops off a box; the desk writes it in the register and gives a ticket number.',
+  i:'Batch name and source (required), file name (optional)',o:'New batch id, status 0/1, message',
+  s:['TRIM the inputs; refuse empty, spaces-only or too-long values','INSERT into DM_BATCH_MASTER (defaults fill status, counters, user, date)','RETURNING BATCH_ID INTO P_BATCH_ID','Audit “CREATE_BATCH”, COMMIT, status 0','On a surprise error: incident, ROLLBACK, status 1'],
+  c:['IN / OUT parameters','DEFAULT NULL','TRIM + IS NULL','RETURNING INTO','Named notation =>']},
+ {n:'IS_VALID_TRANSITION_FN',k:'Function',sig:'(P_FROM, P_TO) RETURN VARCHAR2',w:'Answers Y or N: may a batch move from status A to status B?',kid:'The traffic rulebook. CREATED → UPLOADED: yes. COMPLETED → anything: no.',
+  i:'Current status, wanted status',o:'Y or N',s:['Upper-case and trim both','One IF with every allowed move','Anything else is N'],c:['Rules kept in one place','Used by the summary view for “next allowed” buttons']},
+ {n:'UPDATE_BATCH_STATUS_PRC',k:'Procedure',sig:'(P_BATCH_ID, P_STATUS, P_ERR_STATUS OUT, P_ERR_MSG OUT)',w:'Moves a batch to a new status, but only along allowed paths, and stamps start and end times.',kid:'The traffic police: holds the box so nobody else moves it, checks the rulebook, then moves it.',
+  i:'Batch id, new status',o:'Status 0/1, message',
+  s:['Check id and status name','SELECT … FOR UPDATE: read the status and lock the row','Refuse same status or a move the rulebook forbids','UPDATE status, START_DATE on first work, END_DATE when finished','Audit old → new, COMMIT'],
+  c:['FOR UPDATE (row lock)','%TYPE','refuse() helper','CASE in UPDATE']},
+ {n:'GET_BATCH_SUMMARY_PRC',k:'Procedure',sig:'(P_BATCH_ID, P_RESULT OUT SYS_REFCURSOR)',w:'Hands back one row from DM_BATCH_SUMMARY_V: counts, dates, duration and next allowed statuses.',kid:'Handing someone a remote control for the report card instead of the card itself.',
+  i:'Batch id',o:'An open cursor (no row if the batch does not exist)',s:['OPEN P_RESULT FOR SELECT * FROM DM_BATCH_SUMMARY_V WHERE BATCH_ID = …','The caller FETCHes and CLOSEs it'],c:['SYS_REFCURSOR','%FOUND / %NOTFOUND']},
+ {n:'RETRY_FAILED_BATCH_PRC',k:'Procedure',sig:'(P_BATCH_ID, P_ERR_STATUS OUT, P_ERR_MSG OUT)',w:'Gives a FAILED or PARTIAL batch another try without ever loading a row twice.',kid:'A second chance: only the boxes that broke go back on the belt; finished ones are not touched.',
+  i:'Batch id',o:'Status 0/1, message',
+  s:['Lock the batch','PARTIAL → READY: FAILED rows become VALID again','FAILED → UPLOADED: every row not yet PROCESSED becomes NEW','PROCESSED rows are never reset','Audit with rows_reset, COMMIT'],c:['SQL%ROWCOUNT','Idempotent retry']}
+ ],
+ sql:`select batch_id, batch_name, batch_status, staged_rows,
+       rows_valid, rows_invalid, rows_duplicate, next_allowed_statuses
+from DM_BATCH_SUMMARY_V
+order by batch_id desc;`},
+
+{id:'view',name:'DM_BATCH_SUMMARY_V',title:'The report card (a view)',
+ role:'A saved query that works like a table: one row per batch with live counts from staging, validation findings, attempts, open incidents, duration and next allowed statuses.',
+ analogy:'A report card that is written fresh every time you look at it. It stores nothing itself.',
+ file:'database/10_views/dm_batch_summary_v.sql',tests:'checked in test_pkg_dm_batch.sql',
+ r:[
+ {n:'DM_BATCH_SUMMARY_V',k:'View',sig:'SELECT * FROM DM_BATCH_SUMMARY_V',w:'Joins the batch header to counts grouped from staging rows and validation results.',kid:'Instead of asking ten questions, you ask one and get the whole card.',
+  i:'nothing (filter with WHERE BATCH_ID = …)',o:'About 30 columns per batch',
+  s:['LEFT JOIN staging counts (COUNT(CASE WHEN status = … THEN 1 END))','LEFT JOIN failed findings by severity','Scalar subqueries for attempts and open incidents','DURATION_SECONDS from START_DATE to END_DATE (or now)','NEXT_ALLOWED_STATUSES via IS_VALID_TRANSITION_FN + LISTAGG'],
+  c:['CREATE VIEW','Conditional COUNT','LISTAGG','NVL / NULLIF']}
+ ],
+ sql:`select batch_id, batch_status, duration_seconds, success_pct
+from DM_BATCH_SUMMARY_V where batch_id = 58;`},
+
+{id:'ingestion',name:'PKG_DM_INGESTION',title:'Unpacking the file',
+ role:'Turns a JSON document of customers into rows in DM_STAGING_CUSTOMER, all at once, exactly as received.',
+ analogy:'A cookie cutter pressed over the dough: one press, and every customer in the JSON becomes a neat row.',
+ file:'database/05_packages/pkg_dm_ingestion.pks / .pkb · tools/load_customers_json.py',tests:'test_pkg_dm_ingestion.sql (30)',
+ r:[
+ {n:'IMPORT_CUSTOMER_DATA_PRC',k:'Procedure',sig:'(P_BATCH_ID, P_CUSTOMER_DATA CLOB, P_ERR_STATUS OUT, P_ERR_MSG OUT)',w:'Checks the JSON, then stages every customer in one INSERT and moves the batch CREATED → UPLOADED.',kid:'Unpacking a delivery onto shelves, each item labelled with its place in the box, and refusing a box that is broken.',
+  i:'Batch id, the JSON text {"customers":[…]}',o:'Status 0/1, message',
+  s:['Refuse empty data, text that IS NOT JSON STRICT, or no customers array','Lock the batch; only a CREATED batch may receive data (so no file is loaded twice)','INSERT … SELECT FROM JSON_TABLE: one row per customer, row number by FOR ORDINALITY','A date that is not a real YYYY-MM-DD becomes NULL; the original stays in SOURCE_PAYLOAD','Count unreadable dates, set TOTAL_RECORDS, status UPLOADED','Attempt row in DM_BATCH_DETAILS, audit, COMMIT'],
+  c:['JSON_TABLE','FOR ORDINALITY','IS JSON STRICT','JSON_EXISTS','TO_DATE … DEFAULT NULL ON CONVERSION ERROR','Set-based INSERT','CLOB']}
+ ],
+ sql:`select source_row_no, customer_name, email, date_of_birth,
+       json_value(source_payload, '$.date_of_birth') date_as_sent
+from dm_staging_customer
+where batch_id = 58 and source_row_no in (30, 172);`},
+
+{id:'validation',name:'PKG_DM_VALIDATION',title:'The quality inspector',
+ role:'Runs the ten rules stored in DM_VALIDATION_RULE against every staged row, records each failure with the bad value, and gives each row a verdict.',
+ analogy:'An inspector with a checklist on the wall. To change the checklist you change the sheet, not the inspector.',
+ file:'database/05_packages/pkg_dm_validation.pks / .pkb · 08_seed_data/01_validation_rules.sql',tests:'test_pkg_dm_validation.sql (48)',
+ r:[
+ {n:'VALIDATE_EMAIL_FN',k:'Function',sig:'(P_EMAIL) RETURN VARCHAR2',w:'Y if the text looks like name@domain.tld, N if not, NULL if empty.',kid:'“x@y” fails (no dot), “rahul.gmail.com” fails (no @), “josé.k@mail.in” passes.',
+  i:'P_EMAIL',o:'Y / N / NULL',s:['REGEXP_LIKE against one pattern; [[:alnum:]] also accepts accented letters'],c:['REGEXP_LIKE','POSIX classes','DETERMINISTIC']},
+ {n:'VALIDATE_PHONE_FN',k:'Function',sig:'(P_PHONE) RETURN VARCHAR2',w:'Y for an Indian mobile: 10 digits starting 6–9, optional +91.',kid:'“+91 98765 43210” passes; “N/A”, “12345” and “98765abcde” fail.',
+  i:'P_PHONE',o:'Y / N / NULL',s:['Letters anywhere: N','Normalise with PKG_DM_UTIL.NORMALIZE_PHONE_FN','Check ^(\\+91)?[6-9][0-9]{9}$'],c:['Re-using PKG_DM_UTIL']},
+ {n:'run_rule',k:'Private helper',sig:'(p_batch_id, p_rule_id)',w:'Builds and runs ONE INSERT that records a FAIL for every row breaking one rule.',kid:'The inspector checks the whole shelf for one thing at a time, instead of every thing on every box.',
+  i:'Batch id, rule id',o:'Rows in DM_VALIDATION_RESULT',
+  s:['Read the rule row','Column must be on an allowlist of 6 columns','Pick the fixed SQL template for the rule type (REQUIRED, EMAIL, PHONE, UNIQUE, LENGTH, RANGE, LOOKUP, REGEX)','Pass min, max, values or pattern as bind variables','EXECUTE IMMEDIATE'],
+  c:['Dynamic SQL','Bind variables (:min_len)','Allowlist','DBMS_ASSERT','SQL injection safety']},
+ {n:'VALIDATE_BATCH_PRC',k:'Procedure',sig:'(P_BATCH_ID, P_ERR_STATUS OUT, P_ERR_MSG OUT)',w:'Runs every active rule on an UPLOADED batch and moves it to READY.',kid:'The inspection run: check every rule, then stick a green, amber or red label on every row.',
+  i:'Batch id',o:'Status 0/1, message',
+  s:['Lock; batch must be UPLOADED','Delete old findings of rows being checked again','Loop over active rules in priority order → run_rule','Row status from the worst finding: ERROR → INVALID, only WARNING → WARNING, none → VALID','Batch counters, READY, attempt row, audit, COMMIT'],
+  c:['Rules as data','Cursor FOR loop','EXISTS','Only failures are stored']}
+ ],
+ sql:`select s.source_row_no, s.customer_name, r.severity, r.error_message
+from dm_validation_result r
+join dm_staging_customer s on s.staging_id = r.staging_id
+where r.batch_id = 58
+order by s.source_row_no;`},
+
+{id:'duplicate',name:'PKG_DM_DUPLICATE',title:'The look-alike detector',
+ role:'Finds rows that look like the same customer, inside the batch or already in the customer master, explains why, and holds the copies for a person to review.',
+ analogy:'Looking for twins only among people who share an address or phone, then giving each pair a likeness score.',
+ file:'database/05_packages/pkg_dm_duplicate.pks / .pkb',tests:'test_pkg_dm_duplicate.sql (32)',
+ r:[
+ {n:'Weights and threshold',k:'Package constants',sig:'C_WEIGHT_NAME 40, EMAIL 30, PHONE 20, DOB 10, C_THRESHOLD 60',w:'How much each matching field is worth, and the score that counts as a match.',kid:'Same email, phone and birthday but a typo in the name: 30 + 20 + 10 = 60, a match.',
+  i:'—',o:'—',s:['Change a number here to tune the matching'],c:['CONSTANT']},
+ {n:'score / evidence_json / new_group',k:'Private helpers',sig:'score(name,email,phone,dob) · evidence_json(…) · new_group(batch)',w:'Add up the weights, write the “why” as JSON, and create an empty group.',kid:'The calculator, the note-taker and the folder-maker.',
+  i:'1/0 flags per field',o:'A number, a JSON string, a new group id',s:['score: flag × weight, summed','evidence_json: {"matched_with":"row 1","name":false,…}','new_group: INSERT … RETURNING GROUP_ID'],c:['Small single-purpose helpers']},
+ {n:'DETECT_BATCH_DUPLICATES_PRC',k:'Procedure',sig:'(P_BATCH_ID, P_ERR_STATUS OUT, P_ERR_MSG OUT)',w:'Builds duplicate groups for a READY batch and marks copies as DUPLICATE.',kid:'Finds the twins, puts each family in a folder with notes, and sets the copies aside so they are not loaded by mistake.',
+  i:'Batch id',o:'Status 0/1, message',
+  s:['Lock; batch must be READY','Start clean: delete old groups, release held rows','Pairs inside the batch: normalise, join only on same email or phone (blocking), score, keep ≥ 60','A later row joins the group of the earliest row it matches','Pairs against existing customers the same way','Group score and EXACT/POTENTIAL type','Hold candidates: VALID/WARNING → DUPLICATE (never delete)','Attempt row, audit, COMMIT'],
+  c:['Normalisation','Blocking','Weighted score','UNION','Associative array (INDEX BY PLS_INTEGER)','WITH (common table expression)','Human review']},
+ {n:'GET_DUPLICATE_GROUPS_PRC',k:'Procedure',sig:'(P_BATCH_ID, P_RESULT OUT SYS_REFCURSOR)',w:'One row per group member with its data and evidence, for the dashboard.',kid:'The photo album of every twin family, originals first.',
+  i:'Batch id',o:'An open cursor',s:['LEFT JOIN staging and customer master so either kind of member shows its data','Order by group, original first'],c:['SYS_REFCURSOR','LEFT JOIN','NVL']}
+ ],
+ sql:`select g.group_id, g.match_type, mb.member_role, mb.member_score,
+       s.source_row_no, s.customer_name, mb.match_evidence
+from dm_duplicate_group g
+join dm_duplicate_member mb on mb.group_id = g.group_id
+join dm_staging_customer s on s.staging_id = mb.staging_id
+where g.batch_id = 58
+order by g.group_id, mb.member_role desc;`}
+];
+
+const KEY='dm-guide-ticks';
+let ticks={};
+try{ticks=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ticks={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticks))}catch(e){}};
+
+const card=(p,r)=>{const id=p.id+'-'+r.n.replace(/[^A-Za-z0-9]+/g,'-');
+ return `<article class="card${ticks[id]?' done':''}" id="c-${id}">
+  <div class="kind">${esc(r.k)}</div>
+  <h3 class="name">${esc(r.n)}</h3>
+  <code style="font-size:13px;color:var(--soft)">${esc(r.sig)}</code>
+  <p style="margin:10px 0 0">${esc(r.w)}</p>
+  <div class="kid">${esc(r.kid)}</div>
+  <dl class="io"><dt>Gets</dt><dd>${esc(r.i)}</dd><dt>Gives</dt><dd>${esc(r.o)}</dd></dl>
+  <ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <div class="tags">${r.c.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+  <label class="tick"><input type="checkbox" data-id="${id}"${ticks[id]?' checked':''}> I understand this</label>
+ </article>`};
+
+document.getElementById('pkgs').innerHTML=P.map(p=>`<section class="band pkg" id="${p.id}"><div class="wrap">
+  <div class="pkghead"><div><h2>${esc(p.title)}</h2><p><code style="font-size:17px;color:var(--blue)">${esc(p.name)}</code></p><p>${esc(p.role)}</p></div>
+  <div><p class="analogy">${esc(p.analogy)}</p></div></div>
+  <div class="grid2">${p.r.map(r=>card(p,r)).join('')}</div>
+  <div class="try"><header><span>Try it in your SQL worksheet</span><button type="button" data-copy="${p.id}">Copy</button></header><pre id="sql-${p.id}">${esc(p.sql)}</pre></div>
+ </div></section>`).join('');
+
+document.getElementById('nav').innerHTML=P.map(p=>`<a href="#${p.id}">${esc(p.name)}</a>`).join('')+'<a href="#next">Next step</a>';
+document.getElementById('files').innerHTML=P.map(p=>`<tr><td><code>${esc(p.name)}</code></td><td><code>${esc(p.file)}</code></td><td>${esc(p.tests)}</td></tr>`).join('');
+
+const total=document.querySelectorAll('.tick input').length;
+const update=()=>{const n=document.querySelectorAll('.tick input:checked').length;
+ document.getElementById('done').textContent=n;document.getElementById('total').textContent=total;
+ document.getElementById('fill').style.width=(total?n/total*100:0)+'%'};
+update();
+
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches('.tick input'))return;
+ ticks[t.dataset.id]=t.checked;if(!t.checked)delete ticks[t.dataset.id];save();
+ t.closest('.card').classList.toggle('done',t.checked);update()});
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+ const txt=document.getElementById('sql-'+b.dataset.copy).textContent;
+ try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}
+ setTimeout(()=>{b.textContent='Copy'},1600)});
+}
+</script>
+</body>
+</html>
