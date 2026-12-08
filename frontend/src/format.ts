@@ -13,6 +13,7 @@ export const when = (iso?: string | null) => (iso ? iso.slice(0, 16).replace('T'
 /** 0.07 -> "0.07 s", 42 -> "42 s", 754 -> "12 min 34 s", 82898 -> "23 h 1 min", 200000 -> "2 d 7 h" */
 export const duration = (s?: number | null) => {
   if (s == null) return '–'
+  if (s < 0.01) return '< 0.01 s'   // ran, but faster than we can show
   if (s < 10) return `${Number(s.toFixed(2))} s`
   if (s < 60) return `${Math.round(s)} s`
   const t = Math.round(s)
