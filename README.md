@@ -4,7 +4,7 @@ AI-powered Oracle database intelligence platform: PL/SQL data-quality engine, du
 
 **Stack:** Oracle PL/SQL · Python / FastAPI · React · LLM API (provider TBD)
 
-> Status: December MVP in progress. The data pipeline (import → validate → detect duplicates → load) and its REST API are complete; the React dashboard is next.
+> Status: December MVP in progress. The data pipeline (import → validate → detect duplicates → load), its REST API and a first React dashboard are working.
 
 ## How it works
 
@@ -60,6 +60,14 @@ On the 200-row sample file with 45 planted problems, validation finds 34 of 34 a
 ```
 .venv/Scripts/python -m uvicorn app.main:app --app-dir ai-service --reload
 ```
+
+**Dashboard** (second terminal, keep the API running; then open http://127.0.0.1:5173):
+```
+cd frontend
+npm install        # first time only
+npm run dev
+```
+Pages: Overview (totals and charts), Batches (list with outcome bars), Upload (drop a file, run every step), Batch detail (actions, findings, rows, duplicate groups with match evidence).
 
 **Whole pipeline from the command line:**
 ```
