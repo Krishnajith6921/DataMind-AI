@@ -36,6 +36,7 @@ export interface BatchSummary extends BatchListItem {
   validation_errors: number
   validation_warnings: number
   attempts: number
+  pending_reviews: number
   open_incidents: number
   created_by: string
   start_date: string | null
@@ -53,7 +54,7 @@ export interface RuleCount {
 export interface Overview {
   totals: {
     batches: number; records: number; loaded: number; warnings: number; invalid: number
-    duplicates: number; failed: number; customers: number; open_incidents: number
+    duplicates: number; failed: number; customers: number; open_incidents: number; pending_reviews: number
   }
   batches_by_status: { batch_status: BatchStatus; batches: number }[]
   findings_by_rule: RuleCount[]
@@ -106,8 +107,20 @@ export interface DuplicateGroup {
   group_id: number
   match_type: 'EXACT' | 'POTENTIAL'
   match_score: number
-  group_status: string
+  group_status: 'PENDING' | 'CONFIRMED' | 'REJECTED'
+  reviewed_by: string | null
+  reviewed_date: string | null
+  review_note: string | null
   members: DuplicateMember[]
+}
+
+export interface ReviewResult {
+  group_id: number
+  group_status: string
+  rows_released: number
+  rows_loaded: number
+  rows_failed: number
+  batch: BatchSummary
 }
 
 export interface StepRun {
@@ -180,6 +193,8 @@ export const api = {
   steps: (id: number) => request<{ items: StepRun[] }>(`/batches/${id}/steps`),
   duplicates: (id: number) =>
     request<{ group_count: number; groups: DuplicateGroup[] }>(`/batches/${id}/duplicates`),
+  reviewGroup: (groupId: number, decision: 'CONFIRMED' | 'REJECTED', note?: string) =>
+    post<ReviewResult>(`/duplicate-groups/${groupId}/review`, { decision, note: note || null }),
   action: (id: number, action: BatchAction) => post<BatchSummary>(`/batches/${id}/${action}`),
   setStatus: (id: number, status: string) => post<BatchSummary>(`/batches/${id}/status`, { status }),
   upload: (id: number, file: File) => {

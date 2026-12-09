@@ -29,6 +29,14 @@ CREATE OR REPLACE PACKAGE PKG_DM_UTIL AS
   -- '+91 98765-43210' -> '+919876543210' (digits only, leading + kept)
   FUNCTION NORMALIZE_PHONE_FN (P_PHONE IN VARCHAR2) RETURN VARCHAR2 DETERMINISTIC;
 
+  -- How names are STORED in the customer master: spaces tidied, case kept.
+  -- '  Asha   Nair ' -> 'Asha Nair'
+  FUNCTION CLEAN_NAME_FN (P_NAME IN VARCHAR2) RETURN VARCHAR2 DETERMINISTIC;
+
+  -- How phones are STORED in the customer master: digits, 10-digit numbers get +91.
+  -- '98765 43210' -> '+919876543210', '+91-98765-43210' -> '+919876543210'
+  FUNCTION CLEAN_PHONE_FN (P_PHONE IN VARCHAR2) RETURN VARCHAR2 DETERMINISTIC;
+
   -- New random 32-character id
   FUNCTION NEW_CORRELATION_ID_FN RETURN VARCHAR2;
 

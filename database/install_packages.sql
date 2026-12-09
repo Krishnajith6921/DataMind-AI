@@ -15,6 +15,9 @@ BEGIN
 END;
 /
 
+PROMPT ===== Upgrades for existing databases (safe to re-run) =====
+@database/upgrades/001_duplicate_review_note.sql
+
 PROMPT ===== PKG_DM_UTIL =====
 @database/05_packages/pkg_dm_util.pks
 @database/05_packages/pkg_dm_util.pkb

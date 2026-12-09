@@ -38,6 +38,10 @@ BEGIN
   check_equal('phone: keeps + and digits only',             PKG_DM_UTIL.NORMALIZE_PHONE_FN('+91 98765-43210'), '+919876543210');
   check_equal('phone: brackets and spaces removed',         PKG_DM_UTIL.NORMALIZE_PHONE_FN('(0484) 123 456'), '0484123456');
   check_equal('phone: no digits -> NULL',                   PKG_DM_UTIL.NORMALIZE_PHONE_FN('N/A'), NULL);
+  check_equal('clean name: spaces tidied, case kept',       PKG_DM_UTIL.CLEAN_NAME_FN('  Asha   Nair '), 'Asha Nair');
+  check_equal('clean phone: 10 digits get +91',             PKG_DM_UTIL.CLEAN_PHONE_FN('98765 43210'), '+919876543210');
+  check_equal('clean phone: +91 kept, separators removed',  PKG_DM_UTIL.CLEAN_PHONE_FN('+91-98765-43210'), '+919876543210');
+  check_equal('clean phone: junk stays as its digits',      PKG_DM_UTIL.CLEAN_PHONE_FN('12345'), '12345');
 
   DBMS_OUTPUT.PUT_LINE('--- Correlation id ---');
   l_corr := PKG_DM_UTIL.GET_CORRELATION_ID_FN;

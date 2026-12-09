@@ -26,6 +26,8 @@ def overview(conn: oracledb.Connection = Depends(get_conn)):
         totals["customers"] = cur.fetchone()[0]
         cur.execute("select count(*) from dm_database_incident where incident_status in ('OPEN', 'ANALYZING')")
         totals["open_incidents"] = cur.fetchone()[0]
+        cur.execute("select count(*) from dm_duplicate_group where group_status = 'PENDING'")
+        totals["pending_reviews"] = cur.fetchone()[0]
 
         cur.execute("""select batch_status, count(*) as batches
                          from dm_batch_master group by batch_status order by 2 desc""")

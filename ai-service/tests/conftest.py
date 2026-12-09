@@ -21,6 +21,8 @@ def _delete_test_batches() -> None:
             cur.execute("select batch_id from dm_batch_master where batch_name like :p", p=TEST_PREFIX + "%")
             ids = [r[0] for r in cur]
             for b in ids:
+                cur.execute("delete from dm_audit_log where object_name = 'DM_DUPLICATE_GROUP' and object_id in "
+                            "(select to_char(group_id) from dm_duplicate_group where batch_id = :b)", b=b)
                 cur.execute("delete from dm_duplicate_member where group_id in "
                             "(select group_id from dm_duplicate_group where batch_id = :b)", b=b)
                 for table, column in [("dm_duplicate_group", "batch_id"), ("dm_validation_result", "batch_id"),

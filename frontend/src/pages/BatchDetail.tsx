@@ -150,14 +150,16 @@ export default function BatchDetail() {
       <div className="tabs" role="tablist">
         {([['errors', `Findings (${num(b.validation_errors + b.validation_warnings)})`],
            ['rows', `Rows (${num(b.staged_rows)})`],
-           ['duplicates', `Duplicates (${num(b.rows_duplicate)} held)`]] as [Tab, string][]).map(([t, label]) => (
+           ['duplicates', b.pending_reviews
+             ? `Duplicates (${num(b.pending_reviews)} to review)`
+             : `Duplicates (${num(b.rows_duplicate)} held)`]] as [Tab, string][]).map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'tab on' : 'tab'} onClick={() => setTab(t)}>{label}</button>
         ))}
       </div>
       <div className="panel flush-top">
         {tab === 'errors' && <ErrorsTab id={id} version={version} />}
         {tab === 'rows' && <RowsTab id={id} version={version} />}
-        {tab === 'duplicates' && <DuplicatesTab id={id} version={version} />}
+        {tab === 'duplicates' && <DuplicatesTab id={id} version={version} onChanged={() => setVersion((v) => v + 1)} />}
       </div>
     </>
   )

@@ -145,6 +145,44 @@ def test_pipeline_run_reports_failed_step(client):
     assert isinstance(detail["batch_id"], int)
 
 
+# ------------------------------------------------------------------ duplicate review
+def test_review_rejected_group_loads_released_row(client):
+    data = {"customers": [
+        {"customer_code": "TR01", "customer_name": "Review Asha", "email": "review.asha@mail.in",
+         "phone": "9870000021", "customer_type": "RETAIL", "date_of_birth": "1990-05-17"},
+        {"customer_code": "TR02", "customer_name": "R. Asha", "email": "review.asha@mail.in",
+         "phone": "9870000021", "customer_type": "RETAIL", "date_of_birth": "1990-05-17"},
+    ]}
+    r = client.post("/api/pipeline/run", files=json_file(data), data={"batch_name": "TEST_API review"})
+    assert r.status_code == 200, r.text
+    batch_id = r.json()["batch_id"]
+    assert r.json()["summary"]["rows_processed"] == 1
+    assert r.json()["summary"]["pending_reviews"] == 1
+
+    group = client.get(f"/api/batches/{batch_id}/duplicates").json()["groups"][0]
+    assert group["group_status"] == "PENDING"
+
+    r = client.post(f"/api/duplicate-groups/{group['group_id']}/review",
+                    json={"decision": "REJECTED", "note": "different people", "reviewed_by": "pytest"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert (body["rows_released"], body["rows_loaded"], body["rows_failed"]) == (1, 1, 0)
+    assert body["batch"]["rows_processed"] == 2
+    assert body["batch"]["pending_reviews"] == 0
+
+    reviewed = client.get(f"/api/batches/{batch_id}/duplicates").json()["groups"][0]
+    assert (reviewed["group_status"], reviewed["reviewed_by"], reviewed["review_note"]) == ("REJECTED", "pytest", "different people")
+
+    r = client.post(f"/api/duplicate-groups/{group['group_id']}/review", json={"decision": "CONFIRMED"})
+    assert r.status_code == 409          # decided only once
+
+
+def test_review_bad_input(client):
+    assert client.post("/api/duplicate-groups/-1/review", json={"decision": "CONFIRMED"}).status_code == 404
+    r = client.post("/api/duplicate-groups/-1/review", json={"decision": "MAYBE"})
+    assert r.status_code == 400
+
+
 # ------------------------------------------------------------------ bad requests
 def test_unknown_batch_is_404(client):
     assert client.get("/api/batches/-1").status_code == 404

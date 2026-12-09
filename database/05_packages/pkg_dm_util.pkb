@@ -30,6 +30,22 @@ CREATE OR REPLACE PACKAGE BODY PKG_DM_UTIL AS
   END NORMALIZE_PHONE_FN;
 
   -- -------------------------------------------------------------------
+  FUNCTION CLEAN_NAME_FN (P_NAME IN VARCHAR2) RETURN VARCHAR2 DETERMINISTIC IS
+  BEGIN
+    RETURN TRIM(REGEXP_REPLACE(P_NAME, '[[:space:]]+', ' '));
+  END CLEAN_NAME_FN;
+
+  -- -------------------------------------------------------------------
+  FUNCTION CLEAN_PHONE_FN (P_PHONE IN VARCHAR2) RETURN VARCHAR2 DETERMINISTIC IS
+    l_phone VARCHAR2(100) := NORMALIZE_PHONE_FN(P_PHONE);
+  BEGIN
+    IF LENGTH(l_phone) = 10 THEN
+      RETURN '+91' || l_phone;
+    END IF;
+    RETURN l_phone;
+  END CLEAN_PHONE_FN;
+
+  -- -------------------------------------------------------------------
   FUNCTION NEW_CORRELATION_ID_FN RETURN VARCHAR2 IS
   BEGIN
     RETURN LOWER(RAWTOHEX(SYS_GUID()));

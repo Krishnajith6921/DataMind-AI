@@ -7,6 +7,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_DM_DUPLICATE AS
 
   -- staging_id / customer_id -> group_id, for the batch being processed
   TYPE t_id_map IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
+  -- a simple list of ids (for FORALL)
+  TYPE t_num_list IS TABLE OF NUMBER;
 
   -- -------------------------------------------------------------------
   FUNCTION evidence_json (p_with VARCHAR2, p_name NUMBER, p_email NUMBER,
@@ -94,6 +96,16 @@ CREATE OR REPLACE PACKAGE BODY PKG_DM_DUPLICATE AS
     IF l_status <> 'READY' THEN
       refuse('Duplicates can only be detected for READY batches (batch '
              || P_BATCH_ID || ' is ' || l_status || ')');
+      RETURN;
+    END IF;
+
+    -- re-running would delete the groups, and with them people's decisions
+    SELECT COUNT(*) INTO l_groups
+      FROM DM_DUPLICATE_GROUP
+     WHERE BATCH_ID = P_BATCH_ID AND GROUP_STATUS <> 'PENDING';
+    IF l_groups > 0 THEN
+      refuse('Duplicates of batch ' || P_BATCH_ID || ' were already reviewed ('
+             || l_groups || ' group(s)); detection cannot run again');
       RETURN;
     END IF;
 
@@ -301,6 +313,202 @@ CREATE OR REPLACE PACKAGE BODY PKG_DM_DUPLICATE AS
   END DETECT_BATCH_DUPLICATES_PRC;
 
   -- ===================================================================
+  -- REVIEW_GROUP_PRC
+  -- Owns its transaction: COMMIT on success, ROLLBACK on failure.
+  -- ===================================================================
+  PROCEDURE REVIEW_GROUP_PRC (
+    P_GROUP_ID      IN  NUMBER,
+    P_DECISION      IN  VARCHAR2,
+    P_REVIEWED_BY   IN  VARCHAR2 DEFAULT NULL,
+    P_NOTE          IN  VARCHAR2 DEFAULT NULL,
+    P_ROWS_RELEASED OUT NUMBER,
+    P_ROWS_LOADED   OUT NUMBER,
+    P_ROWS_FAILED   OUT NUMBER,
+    P_ERR_STATUS    OUT NUMBER,
+    P_ERR_MSG       OUT VARCHAR2)
+  IS
+    l_decision     VARCHAR2(4000) := UPPER(TRIM(P_DECISION));
+    l_reviewer     VARCHAR2(100)  := NVL(SUBSTR(TRIM(P_REVIEWED_BY), 1, 100),
+                                         SYS_CONTEXT('USERENV', 'SESSION_USER'));
+    l_group        DM_DUPLICATE_GROUP%ROWTYPE;
+    l_batch_status DM_BATCH_MASTER.BATCH_STATUS%TYPE;
+    l_released     t_num_list := t_num_list();
+    l_loaded       NUMBER := 0;
+    l_failed       NUMBER := 0;
+    l_processed    NUMBER;
+    l_row_failed   NUMBER;
+    l_invalid      NUMBER;
+    l_duplicate    NUMBER;
+    l_new_json     VARCHAR2(4000);
+    l_error_msg    VARCHAR2(4000);
+
+    PROCEDURE refuse (p_message IN VARCHAR2) IS
+    BEGIN
+      ROLLBACK;
+      P_ERR_STATUS := PKG_DM_UTIL.C_ERROR;
+      P_ERR_MSG    := p_message;
+    END refuse;
+  BEGIN
+    P_ROWS_RELEASED := 0;
+    P_ROWS_LOADED   := 0;
+    P_ROWS_FAILED   := 0;
+
+    -- Step 1: check the inputs, lock the group and its batch
+    IF P_GROUP_ID IS NULL THEN
+      refuse('Group id is required');
+      RETURN;
+    END IF;
+
+    IF l_decision IS NULL OR l_decision NOT IN ('CONFIRMED', 'REJECTED') THEN
+      refuse('Decision must be CONFIRMED (same customer) or REJECTED (different customers)');
+      RETURN;
+    END IF;
+
+    BEGIN
+      SELECT * INTO l_group FROM DM_DUPLICATE_GROUP WHERE GROUP_ID = P_GROUP_ID FOR UPDATE;
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        refuse('Duplicate group ' || P_GROUP_ID || ' not found');
+        RETURN;
+    END;
+
+    IF l_group.GROUP_STATUS <> 'PENDING' THEN
+      refuse('Group ' || P_GROUP_ID || ' is already ' || l_group.GROUP_STATUS);
+      RETURN;
+    END IF;
+
+    SELECT BATCH_STATUS INTO l_batch_status
+      FROM DM_BATCH_MASTER
+     WHERE BATCH_ID = l_group.BATCH_ID
+       FOR UPDATE;
+
+    IF l_batch_status NOT IN ('READY', 'COMPLETED', 'PARTIAL') THEN
+      refuse('Groups can only be reviewed while the batch is READY, COMPLETED or PARTIAL (batch '
+             || l_group.BATCH_ID || ' is ' || l_batch_status || ')');
+      RETURN;
+    END IF;
+
+    -- Step 2: record the decision
+    UPDATE DM_DUPLICATE_GROUP
+       SET GROUP_STATUS  = l_decision,
+           REVIEWED_BY   = l_reviewer,
+           REVIEWED_DATE = SYSTIMESTAMP,
+           REVIEW_NOTE   = SUBSTR(P_NOTE, 1, 500)
+     WHERE GROUP_ID = P_GROUP_ID;
+
+    -- Step 3: different customers -> release the held rows
+    IF l_decision = 'REJECTED' THEN
+      SELECT mb.STAGING_ID
+        BULK COLLECT INTO l_released
+        FROM DM_DUPLICATE_MEMBER mb
+        JOIN DM_STAGING_CUSTOMER s ON s.STAGING_ID = mb.STAGING_ID
+       WHERE mb.GROUP_ID = P_GROUP_ID
+         AND s.RECORD_STATUS = 'DUPLICATE';
+      P_ROWS_RELEASED := l_released.COUNT;
+
+      -- back to the status their validation findings give them
+      FORALL i IN 1 .. l_released.COUNT
+        UPDATE DM_STAGING_CUSTOMER s
+           SET RECORD_STATUS = CASE
+                 WHEN EXISTS (SELECT 1 FROM DM_VALIDATION_RESULT r
+                               WHERE r.STAGING_ID = s.STAGING_ID AND r.SEVERITY = 'ERROR')   THEN 'INVALID'
+                 WHEN EXISTS (SELECT 1 FROM DM_VALIDATION_RESULT r
+                               WHERE r.STAGING_ID = s.STAGING_ID AND r.SEVERITY = 'WARNING') THEN 'WARNING'
+                 ELSE 'VALID' END
+         WHERE s.STAGING_ID = l_released(i);
+
+      -- Step 4: the batch already finished loading -> load these rows now
+      IF l_batch_status IN ('COMPLETED', 'PARTIAL') THEN
+        FOR r IN (
+          SELECT s.STAGING_ID,
+                 TRIM(s.CUSTOMER_CODE)                      AS customer_code,
+                 PKG_DM_UTIL.CLEAN_NAME_FN(s.CUSTOMER_NAME) AS customer_name,
+                 PKG_DM_UTIL.NORMALIZE_EMAIL_FN(s.EMAIL)    AS email,
+                 PKG_DM_UTIL.CLEAN_PHONE_FN(s.PHONE)        AS phone,
+                 TRIM(s.CUSTOMER_TYPE)                      AS customer_type,
+                 s.DATE_OF_BIRTH
+            FROM DM_DUPLICATE_MEMBER mb
+            JOIN DM_STAGING_CUSTOMER s ON s.STAGING_ID = mb.STAGING_ID
+           WHERE mb.GROUP_ID = P_GROUP_ID
+             AND s.RECORD_STATUS IN ('VALID', 'WARNING')
+             AND NOT EXISTS (SELECT 1 FROM DM_CUSTOMER_MASTER m WHERE m.SOURCE_STAGING_ID = s.STAGING_ID))
+        LOOP
+          BEGIN
+            INSERT INTO DM_CUSTOMER_MASTER
+              (CUSTOMER_CODE, CUSTOMER_NAME, EMAIL, PHONE, CUSTOMER_TYPE,
+               DATE_OF_BIRTH, SOURCE_BATCH_ID, SOURCE_STAGING_ID)
+            VALUES
+              (r.customer_code, r.customer_name, r.email, r.phone, r.customer_type,
+               r.DATE_OF_BIRTH, l_group.BATCH_ID, r.STAGING_ID);
+            UPDATE DM_STAGING_CUSTOMER
+               SET RECORD_STATUS = 'PROCESSED', PROCESSED_DATE = SYSTIMESTAMP
+             WHERE STAGING_ID = r.STAGING_ID;
+            l_loaded := l_loaded + 1;
+          EXCEPTION
+            -- e.g. its customer code was taken by another batch in the meantime
+            WHEN DUP_VAL_ON_INDEX THEN
+              UPDATE DM_STAGING_CUSTOMER
+                 SET RECORD_STATUS = 'FAILED', PROCESSED_DATE = SYSTIMESTAMP
+               WHERE STAGING_ID = r.STAGING_ID;
+              l_failed := l_failed + 1;
+          END;
+        END LOOP;
+
+        -- keep the batch counters true
+        SELECT COUNT(CASE WHEN RECORD_STATUS = 'PROCESSED' THEN 1 END),
+               COUNT(CASE WHEN RECORD_STATUS = 'FAILED'    THEN 1 END),
+               COUNT(CASE WHEN RECORD_STATUS = 'INVALID'   THEN 1 END),
+               COUNT(CASE WHEN RECORD_STATUS = 'DUPLICATE' THEN 1 END)
+          INTO l_processed, l_row_failed, l_invalid, l_duplicate
+          FROM DM_STAGING_CUSTOMER
+         WHERE BATCH_ID = l_group.BATCH_ID;
+
+        UPDATE DM_BATCH_MASTER
+           SET SUCCESS_RECORDS   = l_processed,
+               FAILED_RECORDS    = l_invalid + l_row_failed,
+               PROCESSED_RECORDS = l_processed + l_row_failed + l_invalid + l_duplicate,
+               UPDATED_DATE      = SYSTIMESTAMP
+         WHERE BATCH_ID = l_group.BATCH_ID;
+      END IF;
+    END IF;
+
+    P_ROWS_LOADED := l_loaded;
+    P_ROWS_FAILED := l_failed;
+
+    -- Step 5: audit
+    SELECT JSON_OBJECT('status' VALUE l_decision, 'reviewed_by' VALUE l_reviewer,
+                       'rows_released' VALUE P_ROWS_RELEASED, 'rows_loaded' VALUE l_loaded,
+                       'rows_failed' VALUE l_failed, 'batch_id' VALUE l_group.BATCH_ID)
+      INTO l_new_json
+      FROM DUAL;
+
+    PKG_DM_UTIL.LOG_AUDIT_PRC(
+      P_ACTION_NAME => 'REVIEW_DUPLICATE_GROUP',
+      P_OBJECT_NAME => 'DM_DUPLICATE_GROUP',
+      P_OBJECT_ID   => TO_CHAR(P_GROUP_ID),
+      P_OLD_VALUE   => '{"status":"PENDING"}',
+      P_NEW_VALUE   => l_new_json);
+
+    COMMIT;
+    P_ERR_STATUS := PKG_DM_UTIL.C_SUCCESS;
+    P_ERR_MSG    := NULL;
+
+  EXCEPTION
+    WHEN OTHERS THEN
+      l_error_msg := SUBSTR(SQLERRM, 1, 4000);
+      PKG_DM_UTIL.LOG_INCIDENT_PRC(
+        P_MODULE_NAME    => C_MODULE,
+        P_PROCEDURE_NAME => 'REVIEW_GROUP_PRC',
+        P_BATCH_ID       => l_group.BATCH_ID);
+      ROLLBACK;
+      P_ROWS_RELEASED := 0;
+      P_ROWS_LOADED   := 0;
+      P_ROWS_FAILED   := 0;
+      P_ERR_STATUS    := PKG_DM_UTIL.C_ERROR;
+      P_ERR_MSG       := l_error_msg;
+  END REVIEW_GROUP_PRC;
+
+  -- ===================================================================
   -- GET_DUPLICATE_GROUPS_PRC  (read-only)
   -- ===================================================================
   PROCEDURE GET_DUPLICATE_GROUPS_PRC (
@@ -310,6 +518,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_DM_DUPLICATE AS
   BEGIN
     OPEN P_RESULT FOR
       SELECT g.GROUP_ID, g.MATCH_TYPE, g.MATCH_SCORE, g.GROUP_STATUS,
+             g.REVIEWED_BY, g.REVIEWED_DATE, g.REVIEW_NOTE,
              mb.MEMBER_ID, mb.MEMBER_ROLE, mb.MEMBER_SCORE, mb.MATCH_EVIDENCE,
              CASE WHEN mb.STAGING_ID IS NOT NULL THEN 'STAGING' ELSE 'CUSTOMER' END AS MEMBER_SOURCE,
              mb.STAGING_ID, s.SOURCE_ROW_NO, s.RECORD_STATUS,

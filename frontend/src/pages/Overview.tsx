@@ -38,7 +38,8 @@ export default function Overview() {
         <Kpi label="Records received" value={t.records} note={`${num(t.batches)} batches`} />
         <Kpi label="Loaded" value={t.loaded} note={`${loadedPct}% of received`} />
         <Kpi label="Rejected by rules" value={t.invalid} />
-        <Kpi label="Held as duplicates" value={t.duplicates} note="waiting for review" />
+        <Kpi label="Held as duplicates" value={t.duplicates}
+             note={t.pending_reviews ? `${num(t.pending_reviews)} groups to review` : 'all reviewed'} />
         <Kpi label="Open incidents" value={t.open_incidents} />
       </div>
 

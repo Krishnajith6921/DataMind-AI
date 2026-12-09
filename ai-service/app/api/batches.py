@@ -30,6 +30,13 @@ class StatusChange(BaseModel):
     status: str = Field(..., examples=["CANCELLED"])
 
 
+class GroupReview(BaseModel):
+    decision: str = Field(..., examples=["REJECTED"],
+                          description="CONFIRMED = same customer, REJECTED = different customers")
+    note: str | None = Field(None, max_length=500, examples=["Different people, shared family email"])
+    reviewed_by: str | None = Field(None, max_length=100, examples=["Krishnajith"])
+
+
 # ---------------------------------------------------------------- helpers
 def batch_summary(conn: oracledb.Connection, batch_id: int) -> dict[str, Any]:
     """One row of DM_BATCH_SUMMARY_V via PKG_DM_BATCH.GET_BATCH_SUMMARY_PRC; 404 if missing."""
@@ -230,7 +237,9 @@ def duplicates(batch_id: int, conn: oracledb.Connection = Depends(get_conn)):
     for m in members:
         group = groups.setdefault(m["group_id"], {
             "group_id": m["group_id"], "match_type": m["match_type"],
-            "match_score": m["match_score"], "group_status": m["group_status"], "members": []})
+            "match_score": m["match_score"], "group_status": m["group_status"],
+            "reviewed_by": m["reviewed_by"], "reviewed_date": m["reviewed_date"],
+            "review_note": m["review_note"], "members": []})
         group["members"].append({
             "member_role": m["member_role"], "member_source": m["member_source"],
             "member_score": m["member_score"],
@@ -242,6 +251,20 @@ def duplicates(batch_id: int, conn: oracledb.Connection = Depends(get_conn)):
             "customer_name": m["customer_name"], "email": m["email"], "phone": m["phone"],
             "date_of_birth": m["date_of_birth"]})
     return {"batch_id": batch_id, "group_count": len(groups), "groups": list(groups.values())}
+
+
+@router.post("/duplicate-groups/{group_id}/review",
+             summary="Decide a duplicate group: CONFIRMED (same customer) or REJECTED (different customers)")
+def review_group(group_id: int, body: GroupReview, conn: oracledb.Connection = Depends(get_conn)):
+    with conn.cursor() as cur:
+        released, loaded, failed = cur.var(int), cur.var(int), cur.var(int)
+        call_with(cur, "PKG_DM_DUPLICATE.REVIEW_GROUP_PRC",
+                  [group_id, body.decision, body.reviewed_by or "dashboard", body.note, released, loaded, failed])
+        cur.execute("select batch_id, group_status from dm_duplicate_group where group_id = :g", g=group_id)
+        batch_id, group_status = cur.fetchone()
+    return {"group_id": group_id, "group_status": group_status,
+            "rows_released": released.getvalue(), "rows_loaded": loaded.getvalue(),
+            "rows_failed": failed.getvalue(), "batch": batch_summary(conn, batch_id)}
 
 
 # ---------------------------------------------------------------- one click

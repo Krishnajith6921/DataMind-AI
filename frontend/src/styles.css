@@ -186,6 +186,14 @@ tbody tr:hover td { background: var(--tint); }
 .group > header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: var(--tint); }
 .group table th { background: var(--bg); }
 .group tr.orig td { background: color-mix(in srgb, var(--accent) 6%, var(--bg)); }
+.review { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--rule); background: var(--tint); }
+.review .alert { grid-column: 1 / -1; margin: 0; }
+.gstatus { font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+.g-pending { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.g-confirmed { color: var(--dup); background: color-mix(in srgb, var(--dup) 14%, transparent); }
+.g-rejected { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.alert.ok { border-color: var(--ok); }
+@media (max-width: 600px) { .review { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .review .input { grid-column: 1 / -1; } }
 .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: var(--dup); border: 1px solid var(--dup); }
 .tag.exact { color: var(--bad); border-color: var(--bad); }
 .score { font-weight: 600; font-variant-numeric: tabular-nums; }
