@@ -9,6 +9,10 @@
 --     values are normalised first: 'ASHA  nair ' = 'Asha Nair',
 --     '+91 98765 43210' = '9876543210', ' A@Mail.com' = 'a@mail.com'
 --   * score >= 60 -> same group
+--   * only VALID emails and phones take part (PKG_DM_VALIDATION functions):
+--     shared placeholders such as 'x@y', 'N/A' or '999999999999999' would
+--     otherwise make unrelated people with a common name look identical
+--     (found by the 100k benchmark)
 -- =====================================================================
 CREATE OR REPLACE PACKAGE PKG_DM_DUPLICATE AS
 

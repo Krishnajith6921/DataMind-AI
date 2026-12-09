@@ -41,6 +41,8 @@ JSON / CSV file ──► batch CREATED ──► rows staged (UPLOADED) ──�
 
 On the 200-row sample file with 45 planted problems, validation finds 34 of 34 and duplicate detection 17 of 17, with no false positives. Re-uploading a file loads nothing new: every row is recognised as an existing customer.
 
+**At scale:** 100,000 customers go through the whole pipeline in about 50 seconds on a laptop, with every planted problem (16,784) and every planted copy (6,878) found. The benchmark also exposed and fixed a matching flaw (shared placeholder values such as `999999999999999` creating false duplicates). Details: [documentation/performance-benchmarks.md](documentation/performance-benchmarks.md).
+
 Sample files in `sample-data/` (all people are synthetic; each file has an `_issues.csv` answer key):
 
 | File | Rows | Use |

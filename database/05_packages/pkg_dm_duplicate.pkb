@@ -118,11 +118,16 @@ CREATE OR REPLACE PACKAGE BODY PKG_DM_DUPLICATE AS
     -- earlier row = a, later row = b. Ordered so each later row joins the
     -- group of the EARLIEST row it matches.
     FOR pr IN (
+      -- MATERIALIZE: compute the cleaned values ONCE into a temporary result
+      -- (c is used four times below). Invalid emails/phones become NULL so
+      -- placeholders like 'x@y', 'N/A' or '999999999999999' never "match".
       WITH c AS (
-        SELECT STAGING_ID, SOURCE_ROW_NO,
+        SELECT /*+ MATERIALIZE */ STAGING_ID, SOURCE_ROW_NO,
                PKG_DM_UTIL.NORMALIZE_TEXT_FN(CUSTOMER_NAME)               AS nm,
-               PKG_DM_UTIL.NORMALIZE_EMAIL_FN(EMAIL)                      AS em,
-               SUBSTR(PKG_DM_UTIL.NORMALIZE_PHONE_FN(PHONE), -10)         AS ph,
+               CASE WHEN PKG_DM_VALIDATION.VALIDATE_EMAIL_FN(EMAIL) = 'Y'
+                    THEN PKG_DM_UTIL.NORMALIZE_EMAIL_FN(EMAIL) END        AS em,
+               CASE WHEN PKG_DM_VALIDATION.VALIDATE_PHONE_FN(PHONE) = 'Y'
+                    THEN SUBSTR(PKG_DM_UTIL.NORMALIZE_PHONE_FN(PHONE), -10) END AS ph,
                DATE_OF_BIRTH                                              AS dob
           FROM DM_STAGING_CUSTOMER
          WHERE BATCH_ID = P_BATCH_ID
@@ -162,20 +167,27 @@ CREATE OR REPLACE PACKAGE BODY PKG_DM_DUPLICATE AS
 
     -- Step 4: pairs against EXISTING customers (from other batches)
     FOR pr IN (
+      -- MATERIALIZE: compute the cleaned values ONCE into a temporary result
+      -- (c is used four times below). Invalid emails/phones become NULL so
+      -- placeholders like 'x@y', 'N/A' or '999999999999999' never "match".
       WITH c AS (
-        SELECT STAGING_ID, SOURCE_ROW_NO,
+        SELECT /*+ MATERIALIZE */ STAGING_ID, SOURCE_ROW_NO,
                PKG_DM_UTIL.NORMALIZE_TEXT_FN(CUSTOMER_NAME)               AS nm,
-               PKG_DM_UTIL.NORMALIZE_EMAIL_FN(EMAIL)                      AS em,
-               SUBSTR(PKG_DM_UTIL.NORMALIZE_PHONE_FN(PHONE), -10)         AS ph,
+               CASE WHEN PKG_DM_VALIDATION.VALIDATE_EMAIL_FN(EMAIL) = 'Y'
+                    THEN PKG_DM_UTIL.NORMALIZE_EMAIL_FN(EMAIL) END        AS em,
+               CASE WHEN PKG_DM_VALIDATION.VALIDATE_PHONE_FN(PHONE) = 'Y'
+                    THEN SUBSTR(PKG_DM_UTIL.NORMALIZE_PHONE_FN(PHONE), -10) END AS ph,
                DATE_OF_BIRTH                                              AS dob
           FROM DM_STAGING_CUSTOMER
          WHERE BATCH_ID = P_BATCH_ID
            AND RECORD_STATUS IN ('VALID', 'WARNING', 'INVALID')),
       m AS (
-        SELECT CUSTOMER_ID,
+        SELECT /*+ MATERIALIZE */ CUSTOMER_ID,
                PKG_DM_UTIL.NORMALIZE_TEXT_FN(CUSTOMER_NAME)               AS nm,
-               PKG_DM_UTIL.NORMALIZE_EMAIL_FN(EMAIL)                      AS em,
-               SUBSTR(PKG_DM_UTIL.NORMALIZE_PHONE_FN(PHONE), -10)         AS ph,
+               CASE WHEN PKG_DM_VALIDATION.VALIDATE_EMAIL_FN(EMAIL) = 'Y'
+                    THEN PKG_DM_UTIL.NORMALIZE_EMAIL_FN(EMAIL) END        AS em,
+               CASE WHEN PKG_DM_VALIDATION.VALIDATE_PHONE_FN(PHONE) = 'Y'
+                    THEN SUBSTR(PKG_DM_UTIL.NORMALIZE_PHONE_FN(PHONE), -10) END AS ph,
                DATE_OF_BIRTH                                              AS dob
           FROM DM_CUSTOMER_MASTER
          WHERE SOURCE_BATCH_ID <> P_BATCH_ID),

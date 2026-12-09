@@ -92,7 +92,11 @@ BEGIN
    {"customer_code":"D05","customer_name":"Ravi Kumar","email":"ravi.k@mail.in","phone":"9000000000","customer_type":"SME","date_of_birth":"1980-01-01"},
    {"customer_code":"D06","customer_name":"Meera Iyer","email":"meera@mail.in","phone":"9111111111","customer_type":"SME","date_of_birth":"1985-02-02"},
    {"customer_code":"D07","customer_name":"Someone Else","email":"meera@mail.in","phone":"9222222222","customer_type":"SME","date_of_birth":"1970-01-01"},
-   {"customer_code":"D08","customer_name":"Meera Iyer","email":"x@y","phone":"9111111111","customer_type":"SME","date_of_birth":"1985-02-02"}
+   {"customer_code":"D08","customer_name":"Meera Iyer","email":"x@y","phone":"9111111111","customer_type":"SME","date_of_birth":"1985-02-02"},
+   {"customer_code":"D09","customer_name":"Junk Mail","email":"no email","phone":"9555555551","customer_type":"SME","date_of_birth":"1970-01-01"},
+   {"customer_code":"D10","customer_name":"Junk Mail","email":"no email","phone":"9555555552","customer_type":"SME","date_of_birth":"1971-01-01"},
+   {"customer_code":"D11","customer_name":"Same Phone","email":"sp1@mail.in","phone":"999999999999999","customer_type":"SME","date_of_birth":"1972-01-01"},
+   {"customer_code":"D12","customer_name":"Same Phone","email":"sp2@mail.in","phone":"999999999999999","customer_type":"SME","date_of_birth":"1973-01-01"}
   ]}]');
 
   PKG_DM_DUPLICATE.DETECT_BATCH_DUPLICATES_PRC(l_a, l_status, l_msg);
@@ -107,6 +111,8 @@ BEGIN
   check_equal('row 5 same name+dob, no shared email/phone -> not compared', row_member(l_a, 5), NULL);
   check_equal('row 7 shares only the email (30) -> below 60', row_member(l_a, 7), NULL);
   check_equal('row 8 name+phone+dob (70) -> candidate of row 6', row_member(l_a, 8), 'CANDIDATE:70');
+  check_equal('row 10 same name + same INVALID email -> no match', row_member(l_a, 10), NULL);
+  check_equal('row 12 same name + same placeholder phone -> no match', row_member(l_a, 12), NULL);
 
   check_equal('original row 1 stays VALID',      row_status(l_a, 1), 'VALID');
   check_equal('candidate row 2 held: DUPLICATE', row_status(l_a, 2), 'DUPLICATE');
